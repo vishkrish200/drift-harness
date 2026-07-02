@@ -1,59 +1,71 @@
 import { createHash } from 'node:crypto'
 import { CanonicalEventSchema } from '../schema'
-import type { CanonicalEvent, FieldPaths, ProviderParser } from '../schema'
+import type { CanonicalEvent, FieldPaths, ProviderParser, Surface } from '../schema'
 import { getAtPath, isMissing } from '../jsonpath'
 
 // ---------------------------------------------------------------------------
-// ChatGPT web capture — fixture envelope convention
-//
-// A fixture is one captured exchange:
-//   {
-//     "url": "https://chatgpt.com/backend-api/conversation",
-//     "captured_at": "<ISO>",
-//     "request":  { "action": "next", "model": "...",
-//                   "messages": [{ "id", "author": {"role":"user"},
-//                                  "content": {"content_type":"text","parts":["..."]} }] },
-//     "response": { "conversation_id": "...",
+// ChatGPT captures — envelope convention (one exchange):
+//   { "url", "captured_at",
+//     "request":  { "action", "model", "messages": [
+//                     { "id", "author": {"role":"user"},
+//                       "content": {"content_type":"text","parts":["..."]} } ] },
+//     "response": { "conversation_id",
 //                   "message": { "id", "author": {"role":"assistant"},
 //                                "create_time": <epoch seconds float>,
 //                                "content": {"content_type":"text","parts":["..."]},
-//                                "metadata": { "model_slug": "...",
-//                                              "usage": {"input_tokens": n, "output_tokens": n} },
-//                                "status": "finished_successfully" } }
-//   }
+//                                "metadata": { "model_slug", "usage"? },
+//                                "status" } } }
 //
-// SSE captures (.sse.txt) carry only the response stream; after reassembly
-// they become { "response": <merged frames> } — no "request", so promptChars
-// legitimately degrades to 0 with no provenance entry (a "partial" parse).
+// THREE generations live at once, and they tell the whole story:
 //
-// v1 -> v2 mutation (the vendor "UI refresh" this repo demonstrates; mutate.ts
-// implements it, this file's V2 constants must mirror it exactly):
-//   MOVE:   response.message.metadata.usage
-//        -> response.message.metadata.client_telemetry.aggregate.tokens.usage
-//           (three levels deeper)
-//   RENAME: input_tokens -> prompt_tokens, output_tokens -> completion_tokens
+//  api/v1   — the server API surface (api.openai.com): usage present at
+//             metadata.usage.{input_tokens,output_tokens}. This is the payload
+//             a cost pipeline actually parses. (Committed fixture: api-chat-v1.*)
+//  api/v2   — the vendor's next refresh of that surface: usage moved three
+//             levels deeper into metadata.client_telemetry.aggregate.tokens.usage
+//             and renamed to {prompt_tokens,completion_tokens}. `mutate`
+//             fabricates this from api/v1; the naive api/v1 parser then reads
+//             usage: null and exits 0 — the silent-zero bug.
+//  web/v1   — a REAL captured chatgpt.com web payload. Finding: the web surface
+//             no longer exposes token usage AT ALL. So this parser declares no
+//             usage path — usage is a truthful null, the "never had it" case —
+//             which is exactly how we keep it distinct from api/v2's "had it,
+//             lost it". (Committed fixture: web-chat-v1.json)
+//
+// Mutual exclusivity for dispatch: api/v1 requires metadata.usage; api/v2
+// requires metadata.client_telemetry; web/v1 requires only content.parts +
+// model_slug. A payload carrying usage matches api/v1 (3 markers) over web/v1
+// (2), so most-markers-wins routes it correctly; a payload without usage or
+// telemetry matches only web/v1.
 // ---------------------------------------------------------------------------
 
-export const CHATGPT_WEB_V1_PATHS: FieldPaths = {
+const CHATGPT_BASE_PATHS: FieldPaths = {
   'dedupKey.conversationId': '$.response.conversation_id',
   'dedupKey.messageId': '$.response.message.id',
   ts: '$.response.message.create_time',
   model: '$.response.message.metadata.model_slug',
   promptChars: '$.request.messages[*].content.parts[*]',
   responseChars: '$.response.message.content.parts[*]',
+}
+
+export const CHATGPT_API_V1_PATHS: FieldPaths = {
+  ...CHATGPT_BASE_PATHS,
   'usage.inputTokens': '$.response.message.metadata.usage.input_tokens',
   'usage.outputTokens': '$.response.message.metadata.usage.output_tokens',
 }
 
-export const CHATGPT_WEB_V2_PATHS: FieldPaths = {
-  ...CHATGPT_WEB_V1_PATHS,
+export const CHATGPT_API_V2_PATHS: FieldPaths = {
+  ...CHATGPT_BASE_PATHS,
   'usage.inputTokens':
     '$.response.message.metadata.client_telemetry.aggregate.tokens.usage.prompt_tokens',
   'usage.outputTokens':
     '$.response.message.metadata.client_telemetry.aggregate.tokens.usage.completion_tokens',
 }
 
-// Mutually exclusive markers: v1 has metadata.usage, v2 has client_telemetry.
+// Real chatgpt.com web: no usage anywhere. Declaring no usage path is the
+// point — usage: null is recorded truth, not a drifted-away field.
+export const CHATGPT_WEB_PATHS: FieldPaths = { ...CHATGPT_BASE_PATHS }
+
 const SHARED_FINGERPRINT = [
   '$.response.message.content.parts',
   '$.response.message.metadata.model_slug',
@@ -68,23 +80,24 @@ function sumStringLengths(value: unknown): number {
 }
 
 /**
- * parse() contract (both generations; implement once, parameterized by paths):
- * - Read every entry in `paths` via getAtPath; resolved reads land in the
- *   event AND in provenance; missing reads (isMissing) take defaults and are
- *   omitted from provenance. usage is null unless BOTH token paths resolve
- *   to numbers.
- * - dedupKey = sha256 hex of `chatgpt:${conversationId}:${messageId}`
- *   (node:crypto). If either id is missing, fall back to sha256 of
- *   JSON.stringify(payload) and omit the dedupKey.* provenance entries.
- * - ts: create_time is epoch SECONDS (float) -> ISO string. Missing ->
- *   "1970-01-01T00:00:00.000Z", no provenance.
- * - promptChars/responseChars: sum of string lengths of the [*] fan-out
- *   (ignore non-strings). Missing -> 0, no provenance.
- * - model: missing -> "unknown", no provenance.
- * - Validate the result with CanonicalEventSchema.parse before returning.
- * - Pure: no Date.now(), no randomness.
+ * Lenient, path-driven parse shared by every chatgpt generation:
+ * - read each entry of `paths`; resolved -> event field + provenance; missing
+ *   (isMissing) or wrong-shape -> default + no provenance entry.
+ * - usage: null unless BOTH usage.* paths are declared AND resolve to numbers.
+ *   A generation that declares no usage path (web/v1) therefore reports a
+ *   truthful null with no usage provenance.
+ * - dedupKey = sha256 of `chatgpt:${conversationId}:${messageId}`, else sha256
+ *   of the whole payload (and no dedupKey provenance).
+ * - ts: epoch SECONDS float -> ISO; missing/non-number -> epoch, no provenance.
+ * - chars: summed string lengths over the [*] fan-out; missing -> 0.
+ * - model: missing -> "unknown". Pure: no clock, no randomness.
  */
-function parseChatgptWeb(paths: FieldPaths, generation: string, payload: unknown): CanonicalEvent {
+function parseChatgpt(
+  paths: FieldPaths,
+  generation: string,
+  surface: Surface,
+  payload: unknown,
+): CanonicalEvent {
   const provenance: Record<string, string> = {}
 
   const read = (field: string): unknown => {
@@ -95,7 +108,6 @@ function parseChatgptWeb(paths: FieldPaths, generation: string, payload: unknown
     return value
   }
 
-  // --- dedupKey ---------------------------------------------------------
   const conversationId = read('dedupKey.conversationId')
   const messageId = read('dedupKey.messageId')
   let dedupKey: string
@@ -104,10 +116,11 @@ function parseChatgptWeb(paths: FieldPaths, generation: string, payload: unknown
     delete provenance['dedupKey.messageId']
     dedupKey = createHash('sha256').update(JSON.stringify(payload)).digest('hex')
   } else {
-    dedupKey = createHash('sha256').update(`chatgpt:${String(conversationId)}:${String(messageId)}`).digest('hex')
+    dedupKey = createHash('sha256')
+      .update(`chatgpt:${String(conversationId)}:${String(messageId)}`)
+      .digest('hex')
   }
 
-  // --- ts -----------------------------------------------------------------
   const rawTs = read('ts')
   let ts: string
   if (typeof rawTs === 'number') {
@@ -117,18 +130,12 @@ function parseChatgptWeb(paths: FieldPaths, generation: string, payload: unknown
     ts = EPOCH_ISO
   }
 
-  // --- model ----------------------------------------------------------------
   const rawModel = read('model')
   const model = isMissing(rawModel) ? 'unknown' : String(rawModel)
 
-  // --- promptChars / responseChars ------------------------------------------
-  const rawPromptParts = read('promptChars')
-  const promptChars = sumStringLengths(rawPromptParts)
+  const promptChars = sumStringLengths(read('promptChars'))
+  const responseChars = sumStringLengths(read('responseChars'))
 
-  const rawResponseParts = read('responseChars')
-  const responseChars = sumStringLengths(rawResponseParts)
-
-  // --- usage ------------------------------------------------------------
   const rawInputTokens = read('usage.inputTokens')
   const rawOutputTokens = read('usage.outputTokens')
   let usage: CanonicalEvent['usage'] = null
@@ -142,7 +149,7 @@ function parseChatgptWeb(paths: FieldPaths, generation: string, payload: unknown
   const event: CanonicalEvent = {
     dedupKey,
     provider: 'chatgpt',
-    surface: 'web',
+    surface,
     formatGeneration: generation,
     ts,
     model,
@@ -155,26 +162,31 @@ function parseChatgptWeb(paths: FieldPaths, generation: string, payload: unknown
   return CanonicalEventSchema.parse(event)
 }
 
+export const chatgptApiV1: ProviderParser = {
+  provider: 'chatgpt',
+  surface: 'api',
+  generation: 'v1',
+  paths: CHATGPT_API_V1_PATHS,
+  fingerprintPaths: [...SHARED_FINGERPRINT, '$.response.message.metadata.usage'],
+  parse: (payload) => parseChatgpt(CHATGPT_API_V1_PATHS, 'v1', 'api', payload),
+}
+
+export const chatgptApiV2: ProviderParser = {
+  provider: 'chatgpt',
+  surface: 'api',
+  generation: 'v2',
+  paths: CHATGPT_API_V2_PATHS,
+  fingerprintPaths: [...SHARED_FINGERPRINT, '$.response.message.metadata.client_telemetry'],
+  parse: (payload) => parseChatgpt(CHATGPT_API_V2_PATHS, 'v2', 'api', payload),
+}
+
 export const chatgptWebV1: ProviderParser = {
   provider: 'chatgpt',
   surface: 'web',
-  generation: 'v1',
-  paths: CHATGPT_WEB_V1_PATHS,
-  fingerprintPaths: [...SHARED_FINGERPRINT, '$.response.message.metadata.usage'],
-  parse(payload: unknown): CanonicalEvent {
-    return parseChatgptWeb(CHATGPT_WEB_V1_PATHS, 'v1', payload)
-  },
+  generation: 'web-v1',
+  paths: CHATGPT_WEB_PATHS,
+  fingerprintPaths: [...SHARED_FINGERPRINT],
+  parse: (payload) => parseChatgpt(CHATGPT_WEB_PATHS, 'web-v1', 'web', payload),
 }
 
-export const chatgptWebV2: ProviderParser = {
-  provider: 'chatgpt',
-  surface: 'web',
-  generation: 'v2',
-  paths: CHATGPT_WEB_V2_PATHS,
-  fingerprintPaths: [...SHARED_FINGERPRINT, '$.response.message.metadata.client_telemetry'],
-  parse(payload: unknown): CanonicalEvent {
-    return parseChatgptWeb(CHATGPT_WEB_V2_PATHS, 'v2', payload)
-  },
-}
-
-export const chatgptParsers: ProviderParser[] = [chatgptWebV1, chatgptWebV2]
+export const chatgptParsers: ProviderParser[] = [chatgptApiV1, chatgptApiV2, chatgptWebV1]

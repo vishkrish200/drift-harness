@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { classify } from '../src/dispatch'
 import { mutateChatgptV1ToV2 } from '../src/mutate'
 import {
-  CHATGPT_WEB_V2_PATHS,
+  CHATGPT_API_V2_PATHS,
   chatgptParsers,
-  chatgptWebV1,
-  chatgptWebV2,
+  chatgptApiV1,
+  chatgptApiV2,
 } from '../src/parsers/chatgpt'
 import { getAtPath } from '../src/jsonpath'
 import type { ProviderParser } from '../src/schema'
@@ -45,7 +45,7 @@ describe('classify', () => {
     if (result.parser === null) return // narrow for TS
     expect(result.parser.generation).toBe('v1')
     expect(result.parser.provider).toBe('chatgpt')
-    expect(result.matchedPaths).toEqual(chatgptWebV1.fingerprintPaths)
+    expect(result.matchedPaths).toEqual(chatgptApiV1.fingerprintPaths)
   })
 
   it('picks generation v2 for a mutated payload', () => {
@@ -56,7 +56,7 @@ describe('classify', () => {
     if (result.parser === null) return // narrow for TS
     expect(result.parser.generation).toBe('v2')
     expect(result.parser.provider).toBe('chatgpt')
-    expect(result.matchedPaths).toEqual(chatgptWebV2.fingerprintPaths)
+    expect(result.matchedPaths).toEqual(chatgptApiV2.fingerprintPaths)
   })
 
   it('returns parser: null with a reason string on an empty object', () => {
@@ -112,8 +112,8 @@ describe('mutateChatgptV1ToV2', () => {
   it('resolves both usage paths in CHATGPT_WEB_V2_PATHS to the expected numbers', () => {
     const mutated = mutateChatgptV1ToV2(makeV1Payload())
 
-    const inputTokens = getAtPath(mutated, CHATGPT_WEB_V2_PATHS['usage.inputTokens'] as string)
-    const outputTokens = getAtPath(mutated, CHATGPT_WEB_V2_PATHS['usage.outputTokens'] as string)
+    const inputTokens = getAtPath(mutated, CHATGPT_API_V2_PATHS['usage.inputTokens'] as string)
+    const outputTokens = getAtPath(mutated, CHATGPT_API_V2_PATHS['usage.outputTokens'] as string)
 
     expect(inputTokens).toBe(42)
     expect(outputTokens).toBe(7)

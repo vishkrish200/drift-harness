@@ -6,19 +6,20 @@ vendor payloads don't break loudly, they break **in silence**.
 
 ## The failure mode, live
 
-A vendor ships a UI refresh. The usage block moves three levels deeper and its
-keys get renamed. Nothing throws. Watch:
+The OpenAI API returns token usage at `metadata.usage`. A vendor refresh moves
+that block three levels deeper and renames its keys. Nothing throws. Watch
+(`api-chat-v1.json` is the usage-bearing server-API fixture):
 
 ```console
-$ npx tsx src/cli.ts mutate fixtures/chatgpt/web-chat-v1.json
-fixtures/chatgpt/web-chat-v1.v2.json: usage moved three levels deeper, token keys renamed — nothing throws.
+$ npx tsx src/cli.ts mutate fixtures/chatgpt/api-chat-v1.json
+fixtures/chatgpt/api-chat-v1.v2.json: a field moved / a key renamed — and nothing threw.
 ```
 
 **The naive parse succeeds.** Exit 0, valid event, and the tool's cost silently
 goes to zero on every dashboard:
 
 ```console
-$ npx tsx src/cli.ts parse fixtures/chatgpt/web-chat-v1.v2.json chatgpt/v1
+$ npx tsx src/cli.ts parse fixtures/chatgpt/api-chat-v1.v2.json chatgpt/v1
 {
   "model": "gpt-4o",
   "promptChars": 92,
@@ -31,13 +32,14 @@ $ echo $?
 ```
 
 **`check` on the same payload names the exact break** — which canonical field,
-read from which JSON path, by which parser generation:
+read from which JSON path, by which generation. Naming the generation
+(`chatgpt/v1`) checks the payload against the format it's *supposed* to be,
+since a drifted payload often no longer classifies as its own:
 
 ```console
-$ npx tsx src/cli.ts check fixtures/chatgpt/web-chat-v1.v2.json
+$ npx tsx src/cli.ts check fixtures/chatgpt/api-chat-v1.v2.json chatgpt/v1
 [HIGH] $.response.message.metadata.usage.input_tokens — usage.inputTokens: usage.inputTokens is read from $.response.message.metadata.usage.input_tokens (v1) — path missing from payload
 [HIGH] $.response.message.metadata.usage.output_tokens — usage.outputTokens: usage.outputTokens is read from $.response.message.metadata.usage.output_tokens (v1) — path missing from payload
-[MEDIUM] $.response.message.metadata.usage — was present in >=90% of baseline records but is absent from this payload
 [LOW] $.response.message.metadata.client_telemetry.aggregate.tokens.usage.prompt_tokens — appears in this payload but was never observed in the baseline
 ...
 $ echo $?
@@ -49,10 +51,21 @@ field went. And once a v2 parser is registered, dispatch routes the new format
 automatically — both generations live at once:
 
 ```console
-$ npx tsx src/cli.ts parse fixtures/chatgpt/web-chat-v1.v2.json
-classified as chatgpt/web/v2
+$ npx tsx src/cli.ts parse fixtures/chatgpt/api-chat-v1.v2.json
+classified as chatgpt/api/v2
   "usage": { "inputTokens": 21, "outputTokens": 118 }
 ```
+
+### The same bug, found in a real capture
+
+We captured a live `chatgpt.com` web payload (`web-chat-v1.json`) and it shows
+the failure mode already happened in the wild: **the web surface no longer
+exposes token usage at all.** Any dashboard reading usage from ChatGPT web has
+silently gone to zero. The web parser records that honestly — `usage: null`
+with no usage path in its provenance (the "never had it" case) — while the
+usage-bearing API fixture and its `metadata.usage` provenance stand as the
+contract a real cost pipeline would hold ChatGPT to. Same provider, two
+surfaces, both live; dispatch routes by which usage marker is present.
 
 ## Why this catches drift when generic diffing doesn't
 
@@ -105,8 +118,8 @@ request half, so promptChars is reported missing, not papered over:
 
 ```console
 $ npx tsx src/cli.ts replay
-chatgpt  2 fixtures: 1 complete, 1 partial
-  chatgpt/web-chat-v1.sse.txt [v1] partial — missing: promptChars
+chatgpt  3 fixtures: 2 complete, 1 partial
+  chatgpt/api-chat-v1.sse.txt [v1] partial — missing: promptChars
 claude  2 fixtures: 2 complete
 gemini  1 fixture: 1 complete
 ```
@@ -162,9 +175,9 @@ response, so the parser declares none of those paths — three more honest
 and `check` catches all three — each a different *kind* of silent break:
 
 ```console
-# chatgpt: usage moves three levels deeper + keys renamed
-$ npx tsx src/cli.ts mutate fixtures/chatgpt/web-chat-v1.json
-$ npx tsx src/cli.ts check fixtures/chatgpt/web-chat-v1.v2.json
+# chatgpt: usage moves three levels deeper + keys renamed (server-API surface)
+$ npx tsx src/cli.ts mutate fixtures/chatgpt/api-chat-v1.json
+$ npx tsx src/cli.ts check fixtures/chatgpt/api-chat-v1.v2.json chatgpt/v1
 [HIGH] $.response.message.metadata.usage.input_tokens — usage.inputTokens: ... path missing from payload
 [HIGH] $.response.message.metadata.usage.output_tokens — usage.outputTokens: ... path missing from payload
 
@@ -189,7 +202,7 @@ artifacts are gitignored — regenerate them with `mutate` as shown.)
 src/schema.ts        canonical event (zod) + the ProviderParser contract
 src/jsonpath.ts      the one shared primitive: $.a.b[*].c reads/walks
 src/sse.ts           token-by-token SSE deltas -> one record before parsing
-src/parsers/         chatgpt v1+v2, claude conversation+stream, gemini batchexecute
+src/parsers/         chatgpt api v1+v2 & real web, claude conv+stream, gemini batchexecute
 src/batchexecute.ts  gemini's )]}'-prefixed chunk stream -> one record
 src/fingerprint.ts   corpus -> path -> {type, presenceRate, nullRate}
 src/drift.ts         baseline build + severity-ranked diff
@@ -215,21 +228,27 @@ demo above regenerates them with `mutate` in one command.
 
 ## Adding a provider
 
-Drop sanitized captures in `fixtures/<provider>/` (`.json`, or `.sse.txt` for
-raw streams), declare a `FieldPaths` map + `fingerprintPaths` in
-`src/parsers/<provider>.ts` following `chatgpt.ts`, register it in
-`parsers/index.ts`, run `baseline`. The detector, dispatch, replay, and
-snapshot isolation all come for free — the machinery is the point.
+Drop sanitized captures in `fixtures/<provider>/` (`.json`, `.sse.txt` for SSE
+streams, or `.batchexecute.txt` for Google's chunked RPC), declare a
+`FieldPaths` map + `fingerprintPaths` in `src/parsers/<provider>.ts` following
+`chatgpt.ts`, register it in `parsers/index.ts`, run `baseline`. The detector,
+dispatch, replay, and snapshot isolation all come for free — the machinery is
+the point.
 
 ## Deliberate non-scope
 
 No cost math, no identity resolution, no dashboard, no database, no capture
-code (fixtures are captured manually and committed). The chatgpt fixtures are
-hand-written stubs in the real envelope shape so the pipeline runs end-to-end;
-the claude and gemini fixtures are real sanitized captures.
+code (fixtures are captured manually and committed). The claude and gemini
+fixtures and the chatgpt `web-chat-v1.json` are real sanitized captures; the
+chatgpt `api-chat-v1.*` fixtures are hand-written in the real envelope shape to
+stand in for the usage-bearing server API (which the web surface no longer
+exposes — see the opener).
 
-One known ceiling, on purpose: baselines fingerprint per provider, so a corpus
-mixing formats dilutes per-path presence rates (a path in all stream captures
-shows up at the stream captures' share of the corpus). Per-generation
-baselines are the obvious next step once corpora grow past a handful of
-fixtures.
+Known ceilings, on purpose:
+- The real chatgpt web stream uses a JSON-patch SSE format the current
+  reassembler doesn't reconstruct, so only the web `.json` (not a `.sse.txt`)
+  is committed. Adding a patch-format reassembler is a drop-in next to
+  `sse.ts`/`batchexecute.ts` when a streamed cost path needs it.
+- `check` without a generation diffs against the whole-provider fingerprint,
+  which dilutes per-path rates on multi-format providers; name the generation
+  (`check <file> <provider>/<generation>`) for the undiluted, correct check.

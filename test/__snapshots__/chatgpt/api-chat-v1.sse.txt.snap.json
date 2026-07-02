@@ -1,7 +1,7 @@
 {
   "dedupKey": "dc49c188d37139c7735835c0c77fdbeea644aea12ffde2c94b21a81f680d065c",
   "provider": "chatgpt",
-  "surface": "web",
+  "surface": "api",
   "formatGeneration": "v1",
   "ts": "2026-06-29T09:15:08.734Z",
   "model": "gpt-4o",

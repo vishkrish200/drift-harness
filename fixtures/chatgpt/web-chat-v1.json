@@ -1,40 +1,36 @@
 {
-  "url": "https://chatgpt.com/backend-api/conversation",
-  "captured_at": "2026-06-28T15:42:07.000Z",
+  "url": "https://chatgpt.com/backend-api/conversation/b43e3e16-f747-4528-9eae-ba9cd9ac45fa",
+  "captured_at": "2026-07-02T20:19:23.000Z",
   "request": {
     "action": "next",
-    "model": "gpt-4o",
+    "model": "gpt-5-5",
     "messages": [
       {
-        "id": "msg-3a9c1e2d-4b5f-4a2b-9c3d-1e2f3a4b5c6d",
+        "id": "5ccb8293-1562-4bfa-9fe3-51bc3e0e4f56",
         "author": { "role": "user" },
         "content": {
           "content_type": "text",
           "parts": [
-            "What's the difference between Array.prototype.map and Array.prototype.flatMap in JavaScript?"
+            "Name one primary color. One word."
           ]
         }
       }
     ]
   },
   "response": {
-    "conversation_id": "conv-8f3a2c19-6d4b-4e21-a7f5-2c9b1d8e4f60",
+    "conversation_id": "b43e3e16-f747-4528-9eae-ba9cd9ac45fa",
     "message": {
-      "id": "msg-7b2e4f81-9c3d-4a6e-8b1f-5d2a7c9e3f40",
+      "id": "7d4122a9-9cdb-45aa-984b-2104d1768771",
       "author": { "role": "assistant" },
-      "create_time": 1782661334.221,
+      "create_time": 1782978732.251246,
       "content": {
         "content_type": "text",
         "parts": [
-          "`map` transforms each element of an array and returns a new array of the same length, where each item is the callback's return value.\n\n`flatMap` does the same mapping step, but then flattens the result by one level. It's most useful when your callback returns an array for each element and you want a single flat array instead of an array of arrays.\n\nFor example:\n\n```js\n[1, 2, 3].map(x => [x, x * 2])\n// [[1, 2], [2, 4], [3, 6]]\n\n[1, 2, 3].flatMap(x => [x, x * 2])\n// [1, 2, 2, 4, 3, 6]\n```\n\nSo `flatMap(fn)` is roughly equivalent to `map(fn).flat()`, but it's implemented as a single pass and is slightly more efficient."
+          "Red"
         ]
       },
       "metadata": {
-        "model_slug": "gpt-4o",
-        "usage": {
-          "input_tokens": 21,
-          "output_tokens": 118
-        }
+        "model_slug": "gpt-5-5"
       },
       "status": "finished_successfully"
     }

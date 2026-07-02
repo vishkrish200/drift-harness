@@ -8,7 +8,7 @@ import { geminiParsers } from '../src/parsers/gemini'
 import { loadBatchexecuteFixture } from '../src/batchexecute'
 
 const AT = '2026-07-02T00:00:00.000Z'
-const chatgptV1 = () => JSON.parse(readFileSync('fixtures/chatgpt/web-chat-v1.json', 'utf8'))
+const chatgptV1 = () => JSON.parse(readFileSync('fixtures/chatgpt/api-chat-v1.json', 'utf8'))
 const claudeConv = () => JSON.parse(readFileSync('fixtures/claude/web-chat-v1.json', 'utf8'))
 const geminiRec = () => loadBatchexecuteFixture(readFileSync('fixtures/gemini/web-chat-v1.batchexecute.txt', 'utf8'))
 
