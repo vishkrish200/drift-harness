@@ -99,9 +99,33 @@ request half, so promptChars is reported missing, not papered over:
 $ npx tsx src/cli.ts replay
 chatgpt  3 fixtures: 2 complete, 1 partial
   chatgpt/web-chat-v1.sse.txt [v1] partial — missing: promptChars
-claude  no fixtures
+claude  2 fixtures: 2 complete
 gemini  no fixtures
 ```
+
+## The claude parsers: real captures, and two truths the schema has to carry
+
+`fixtures/claude/` holds real claude.ai payloads (captured from a live session,
+sanitized in place — values swapped, no key ever deleted or renamed). They
+demonstrate two things the chatgpt stubs can't:
+
+- **Two concurrently-live formats, same provider.** The conversation GET JSON
+  and the completion SSE stream are different shapes emitted by the same
+  product at the same time. They're registered as separate generations
+  (`v1-conversation`, `v1-stream`) and dispatch routes between them
+  structurally — the same machinery that handles a vendor refresh handles
+  this for free. Claude's SSE is delta-based (unlike ChatGPT's snapshot
+  streams), so the loader sniffs the frame shape and reconstructs the at-rest
+  content block from the deltas.
+- **"Never had it" vs "had it, lost it."** claude.ai web payloads carry no
+  token usage anywhere, in either format. Neither parser declares a `usage.*`
+  path, so `usage: null` with no usage provenance is the *recorded truth* —
+  and `check` will never confuse it with a drifted-away usage field, because
+  drift severity keys off provenance, not off nulls.
+
+Both formats carry the assistant message uuid, so both parsers derive
+`dedupKey` from it alone: the same exchange captured through either format
+dedupes to the same key (asserted in `test/claude.test.ts`).
 
 ## Layout
 
@@ -109,7 +133,7 @@ gemini  no fixtures
 src/schema.ts        canonical event (zod) + the ProviderParser contract
 src/jsonpath.ts      the one shared primitive: $.a.b[*].c reads/walks
 src/sse.ts           token-by-token SSE deltas -> one record before parsing
-src/parsers/         chatgpt v1+v2 live; claude/gemini await captured fixtures
+src/parsers/         chatgpt v1+v2, claude conversation+stream; gemini awaits capture
 src/fingerprint.ts   corpus -> path -> {type, presenceRate, nullRate}
 src/drift.ts         baseline build + severity-ranked diff
 src/dispatch.ts      structural fingerprint match -> parser generation routing
@@ -143,5 +167,12 @@ snapshot isolation all come for free — the machinery is the point.
 No cost math, no identity resolution, no dashboard, no database, no capture
 code (fixtures are captured manually and committed). The chatgpt fixtures are
 hand-written stubs in the real envelope shape so the pipeline runs end-to-end;
-claude/gemini parsers are intentionally unregistered until real captures land —
-fabricating "real" payloads would defeat the purpose of a fixture corpus.
+the claude fixtures are real sanitized captures. The gemini parser is
+intentionally unregistered until a real capture lands — fabricating "real"
+payloads would defeat the purpose of a fixture corpus.
+
+One known ceiling, on purpose: baselines fingerprint per provider, so a corpus
+mixing formats dilutes per-path presence rates (a path in all stream captures
+shows up at the stream captures' share of the corpus). Per-generation
+baselines are the obvious next step once corpora grow past a handful of
+fixtures.

@@ -1,0 +1,143 @@
+{
+  "url": "https://claude.ai/api/organizations/5afb9a67-2162-4133-8ef4-906bfc8c9e4a/chat_conversations/197c49d7-c858-403c-9c80-f820926237df?tree=True&rendering_mode=messages&render_all_tools=true",
+  "captured_at": "2026-07-02T06:08:40.000Z",
+  "request": {
+    "prompt": "Name one primary color. One word.",
+    "timezone": "Etc/UTC",
+    "locale": "en-US",
+    "model": "claude-fable-5",
+    "effort": "high",
+    "thinking_mode": "auto",
+    "tools": [
+      {
+        "name": "search",
+        "description": "Search for items matching a query.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "query": { "type": "string" }
+          },
+          "required": ["query"]
+        },
+        "integration_name": "example-integration",
+        "mcp_server_uuid": "90214d6f-555b-432c-a85a-b1127f74d8fd",
+        "mcp_server_url": "https://example-mcp.example.com/mcp",
+        "needs_approval": false,
+        "backend_execution": true,
+        "read_only_hint": true,
+        "is_mcp_app": false
+      },
+      {
+        "name": "create_view",
+        "description": "Create a view of a resource.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "resource_id": { "type": "string" }
+          },
+          "required": ["resource_id"]
+        },
+        "integration_name": "example-integration-2",
+        "mcp_server_uuid": "e0765696-4dd5-48e9-bf77-2454f5c5c64a",
+        "mcp_server_url": "https://example-mcp-2.example.com/mcp",
+        "needs_approval": true,
+        "backend_execution": false,
+        "read_only_hint": false,
+        "is_mcp_app": true
+      }
+    ],
+    "turn_message_uuids": {
+      "human_message_uuid": "d75651cd-c53a-48b1-88ca-235e1353a0c9",
+      "assistant_message_uuid": "8307c6f2-5008-42f5-bba1-0f44fd09115f"
+    },
+    "attachments": [],
+    "files": [],
+    "sync_sources": [],
+    "rendering_mode": "messages",
+    "create_conversation_params": {
+      "name": "",
+      "model": "claude-fable-5",
+      "include_conversation_preferences": true,
+      "paprika_mode": null,
+      "compass_mode": null,
+      "tool_search_mode": "auto",
+      "is_temporary": false,
+      "enabled_imagine": true
+    }
+  },
+  "response": {
+    "uuid": "197c49d7-c858-403c-9c80-f820926237df",
+    "name": "Primary color identification",
+    "summary": "",
+    "model": "claude-fable-5",
+    "created_at": "2026-07-02T06:08:39.700000Z",
+    "updated_at": "2026-07-02T06:08:39.900000Z",
+    "settings": {
+      "enabled_web_search": true,
+      "enabled_mcp_tools": {
+        "example-integration:search": true,
+        "example-integration-2:create_view": true
+      },
+      "enabled_monkeys_in_a_barrel": false,
+      "enabled_saffron": false,
+      "tool_search_mode": "auto",
+      "preview_feature_uses_artifacts": true,
+      "enabled_turmeric": false,
+      "thinking_mode": "auto",
+      "effort_level": "high"
+    },
+    "is_starred": false,
+    "is_temporary": false,
+    "platform": "CLAUDE_AI",
+    "is_wiggle_enabled": true,
+    "effective_thinking_mode": "auto",
+    "current_leaf_message_uuid": "8307c6f2-5008-42f5-bba1-0f44fd09115f",
+    "chat_messages": [
+      {
+        "uuid": "d75651cd-c53a-48b1-88ca-235e1353a0c9",
+        "text": "",
+        "content": [
+          {
+            "start_timestamp": "2026-07-02T06:08:39.700000Z",
+            "stop_timestamp": "2026-07-02T06:08:39.700000Z",
+            "type": "text",
+            "text": "Name one primary color. One word.",
+            "citations": []
+          }
+        ],
+        "sender": "human",
+        "index": 0,
+        "created_at": "2026-07-02T06:08:39.700000Z",
+        "updated_at": "2026-07-02T06:08:39.700000Z",
+        "truncated": false,
+        "attachments": [],
+        "files": [],
+        "sync_sources": [],
+        "parent_message_uuid": "00000000-0000-4000-8000-000000000000"
+      },
+      {
+        "uuid": "8307c6f2-5008-42f5-bba1-0f44fd09115f",
+        "text": "",
+        "content": [
+          {
+            "start_timestamp": "2026-07-02T06:08:39.743876Z",
+            "stop_timestamp": "2026-07-02T06:08:39.812200Z",
+            "type": "text",
+            "text": "Red",
+            "citations": []
+          }
+        ],
+        "sender": "assistant",
+        "index": 1,
+        "created_at": "2026-07-02T06:08:39.900000Z",
+        "updated_at": "2026-07-02T06:08:39.900000Z",
+        "truncated": false,
+        "stop_reason": "end_turn",
+        "attachments": [],
+        "files": [],
+        "sync_sources": [],
+        "parent_message_uuid": "d75651cd-c53a-48b1-88ca-235e1353a0c9"
+      }
+    ]
+  }
+}

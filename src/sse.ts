@@ -47,10 +47,85 @@ function deepMerge(base: unknown, next: unknown): unknown {
   return next
 }
 
+function isPlainObjectFrame(frame: unknown): frame is Record<string, unknown> {
+  return typeof frame === 'object' && frame !== null && !Array.isArray(frame)
+}
+
+/**
+ * Claude's SSE is DELTA-based (text arrives in content_block_delta frames),
+ * unlike ChatGPT's snapshot streams, so the generic deep-merge would keep
+ * only the last delta. Reconstruct the at-rest message shape explicitly:
+ * - base: the message_start frame's data object (message, etc).
+ * - content: the content_block_start frame's content_block, with .text set
+ *   to the concatenation (in stream order) of every content_block_delta
+ *   frame's delta.text where delta.type === 'text_delta', and .stop_timestamp
+ *   set from the content_block_stop frame (if present).
+ * - message.stop_reason: from the message_delta frame's delta.stop_reason
+ *   (if present).
+ * conversation_ready, message_limit, and message_stop frames are ignored.
+ *
+ * ponytail: single text block assumed (index ignored); multi-block/thinking
+ * support when a fixture demands it.
+ */
+export function assembleClaudeStream(frames: unknown[]): unknown {
+  const messageStart = frames.find(
+    (f): f is Record<string, unknown> => isPlainObjectFrame(f) && f.type === 'message_start',
+  )
+  const base = structuredClone(messageStart ?? {}) as Record<string, unknown>
+
+  const contentBlockStart = frames.find(
+    (f): f is Record<string, unknown> => isPlainObjectFrame(f) && f.type === 'content_block_start',
+  )
+  const contentBlock = structuredClone(
+    (contentBlockStart?.content_block as Record<string, unknown> | undefined) ?? {
+      type: 'text',
+      text: '',
+    },
+  ) as Record<string, unknown>
+
+  let text = ''
+  for (const frame of frames) {
+    if (!isPlainObjectFrame(frame) || frame.type !== 'content_block_delta') continue
+    const delta = frame.delta
+    if (isPlainObjectFrame(delta) && delta.type === 'text_delta' && typeof delta.text === 'string') {
+      text += delta.text
+    }
+  }
+  contentBlock.text = text
+
+  const contentBlockStop = frames.find(
+    (f): f is Record<string, unknown> => isPlainObjectFrame(f) && f.type === 'content_block_stop',
+  )
+  if (contentBlockStop && contentBlockStop.stop_timestamp !== undefined) {
+    contentBlock.stop_timestamp = contentBlockStop.stop_timestamp
+  }
+
+  const message = isPlainObjectFrame(base.message) ? base.message : {}
+  message.content = [contentBlock]
+
+  const messageDelta = frames.find(
+    (f): f is Record<string, unknown> => isPlainObjectFrame(f) && f.type === 'message_delta',
+  )
+  if (messageDelta && isPlainObjectFrame(messageDelta.delta) && messageDelta.delta.stop_reason !== undefined) {
+    message.stop_reason = messageDelta.delta.stop_reason
+  }
+
+  base.message = message
+  return base
+}
+
 /**
  * Capture-envelope convention: an SSE capture carries only the response
- * stream, so the loadable record is `{ response: reassemble(frames) }`.
+ * stream, so the loadable record is `{ response: <reconstructed message> }`.
+ * Structural sniffing decides how to reconstruct: Claude's frames are
+ * delta-based (message_start present), ChatGPT's are growing snapshots
+ * (generic deep-merge suffices).
  */
 export function loadSseFixture(text: string): unknown {
-  return { response: reassemble(parseSseStream(text)) }
+  const frames = parseSseStream(text)
+  const isClaudeStream = frames.some((f) => isPlainObjectFrame(f) && f.type === 'message_start')
+  if (isClaudeStream) {
+    return { response: assembleClaudeStream(frames) }
+  }
+  return { response: reassemble(frames) }
 }

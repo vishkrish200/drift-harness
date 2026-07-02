@@ -1,0 +1,24 @@
+event: conversation_ready
+data: {"type":"conversation_ready"        }
+
+event: message_start
+data: {"type":"message_start","message":{"id":"msg_NbrnTP3fAbnFbmOHnKYaXRvj","type":"message","role":"assistant","model":"claude-fable-5","parent_uuid":"d75651cd-c53a-48b1-88ca-235e1353a0c9","uuid":"8307c6f2-5008-42f5-bba1-0f44fd09115f","content":[],"stop_reason":null,"stop_sequence":null,"stop_details":null,"trace_id":"73109a46b7f7b593438cb06751142206","request_id":"req_7uff0LYTH8xIZM1JRcoreogr"},"discarded_parent_message_uuid":null             }
+
+event: content_block_start
+data: {"type":"content_block_start","index":0,"content_block":{"type":"text","text":"","citations":[],"start_timestamp":"2026-07-02T06:08:39.743876922Z","stop_timestamp":null,"flags":null}              }
+
+event: content_block_delta
+data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"Red"}          }
+
+event: content_block_stop
+data: {"type":"content_block_stop","index":0,"stop_timestamp":"2026-07-02T06:08:39.812200147Z"        }
+
+event: message_delta
+data: {"type":"message_delta","delta":{"stop_reason":"end_turn","stop_sequence":null,"stop_details":null}          }
+
+event: message_limit
+data: {"type":"message_limit","message_limit":{"type":"within_limit","resetsAt":null,"remaining":null,"perModelLimit":null,"representativeClaim":"five_hour","overageStatus":"within_limit","overageResetsAt":1782972600,"overageInUse":false,"windows":{"5h":{"status":"within_limit","resets_at":1782978600,"utilization":0.68},"7d":{"status":"within_limit","resets_at":1783159200,"utilization":0.07},"7d_oi":{"status":"within_limit","resets_at":1783159200,"utilization":0.12},"overage":{"status":"within_limit","resets_at":1782972600,"utilization":0.0}},"resolved":{"status":"ok","limit":{"kind":"session","group":"session","percent":68,"severity":"normal","resets_at":"2026-07-02T07:50:00+00:00","scope":null,"is_active":true},"spend":null,"disabled_reason":null,"notice":null}} }
+
+event: message_stop
+data: {"type":"message_stop"      }
+

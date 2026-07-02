@@ -1,0 +1,590 @@
+{
+  "provider": "claude",
+  "createdAt": "2026-07-02T06:27:24.169Z",
+  "fixtureCount": 2,
+  "fingerprint": {
+    "sampleCount": 2,
+    "paths": {
+      "$.captured_at": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.request": {
+        "type": "object",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.request.attachments": {
+        "type": "array",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.request.create_conversation_params": {
+        "type": "object",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.request.create_conversation_params.compass_mode": {
+        "type": "null",
+        "presenceRate": 0.5,
+        "nullRate": 0.5
+      },
+      "$.request.create_conversation_params.enabled_imagine": {
+        "type": "boolean",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.request.create_conversation_params.include_conversation_preferences": {
+        "type": "boolean",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.request.create_conversation_params.is_temporary": {
+        "type": "boolean",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.request.create_conversation_params.model": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.request.create_conversation_params.name": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.request.create_conversation_params.paprika_mode": {
+        "type": "null",
+        "presenceRate": 0.5,
+        "nullRate": 0.5
+      },
+      "$.request.create_conversation_params.tool_search_mode": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.request.effort": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.request.files": {
+        "type": "array",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.request.locale": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.request.model": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.request.prompt": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.request.rendering_mode": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.request.sync_sources": {
+        "type": "array",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.request.thinking_mode": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.request.timezone": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.request.tools": {
+        "type": "array",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.request.tools[*]": {
+        "type": "object",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.request.tools[*].backend_execution": {
+        "type": "boolean",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.request.tools[*].description": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.request.tools[*].input_schema": {
+        "type": "object",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.request.tools[*].input_schema.properties": {
+        "type": "object",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.request.tools[*].input_schema.properties.query": {
+        "type": "object",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.request.tools[*].input_schema.properties.query.type": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.request.tools[*].input_schema.properties.resource_id": {
+        "type": "object",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.request.tools[*].input_schema.properties.resource_id.type": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.request.tools[*].input_schema.required": {
+        "type": "array",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.request.tools[*].input_schema.required[*]": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.request.tools[*].input_schema.type": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.request.tools[*].integration_name": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.request.tools[*].is_mcp_app": {
+        "type": "boolean",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.request.tools[*].mcp_server_url": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.request.tools[*].mcp_server_uuid": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.request.tools[*].name": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.request.tools[*].needs_approval": {
+        "type": "boolean",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.request.tools[*].read_only_hint": {
+        "type": "boolean",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.request.turn_message_uuids": {
+        "type": "object",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.request.turn_message_uuids.assistant_message_uuid": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.request.turn_message_uuids.human_message_uuid": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response": {
+        "type": "object",
+        "presenceRate": 1,
+        "nullRate": 0
+      },
+      "$.response.chat_messages": {
+        "type": "array",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.chat_messages[*]": {
+        "type": "object",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.chat_messages[*].attachments": {
+        "type": "array",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.chat_messages[*].content": {
+        "type": "array",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.chat_messages[*].content[*]": {
+        "type": "object",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.chat_messages[*].content[*].citations": {
+        "type": "array",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.chat_messages[*].content[*].start_timestamp": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.chat_messages[*].content[*].stop_timestamp": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.chat_messages[*].content[*].text": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.chat_messages[*].content[*].type": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.chat_messages[*].created_at": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.chat_messages[*].files": {
+        "type": "array",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.chat_messages[*].index": {
+        "type": "number",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.chat_messages[*].parent_message_uuid": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.chat_messages[*].sender": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.chat_messages[*].stop_reason": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.chat_messages[*].sync_sources": {
+        "type": "array",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.chat_messages[*].text": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.chat_messages[*].truncated": {
+        "type": "boolean",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.chat_messages[*].updated_at": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.chat_messages[*].uuid": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.created_at": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.current_leaf_message_uuid": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.discarded_parent_message_uuid": {
+        "type": "null",
+        "presenceRate": 0.5,
+        "nullRate": 0.5
+      },
+      "$.response.effective_thinking_mode": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.is_starred": {
+        "type": "boolean",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.is_temporary": {
+        "type": "boolean",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.is_wiggle_enabled": {
+        "type": "boolean",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.message": {
+        "type": "object",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.message.content": {
+        "type": "array",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.message.content[*]": {
+        "type": "object",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.message.content[*].citations": {
+        "type": "array",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.message.content[*].flags": {
+        "type": "null",
+        "presenceRate": 0.5,
+        "nullRate": 0.5
+      },
+      "$.response.message.content[*].start_timestamp": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.message.content[*].stop_timestamp": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.message.content[*].text": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.message.content[*].type": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.message.id": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.message.model": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.message.parent_uuid": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.message.request_id": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.message.role": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.message.stop_details": {
+        "type": "null",
+        "presenceRate": 0.5,
+        "nullRate": 0.5
+      },
+      "$.response.message.stop_reason": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.message.stop_sequence": {
+        "type": "null",
+        "presenceRate": 0.5,
+        "nullRate": 0.5
+      },
+      "$.response.message.trace_id": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.message.type": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.message.uuid": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.model": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.name": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.platform": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.settings": {
+        "type": "object",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.settings.effort_level": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.settings.enabled_mcp_tools": {
+        "type": "object",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.settings.enabled_mcp_tools.example-integration-2:create_view": {
+        "type": "boolean",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.settings.enabled_mcp_tools.example-integration:search": {
+        "type": "boolean",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.settings.enabled_monkeys_in_a_barrel": {
+        "type": "boolean",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.settings.enabled_saffron": {
+        "type": "boolean",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.settings.enabled_turmeric": {
+        "type": "boolean",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.settings.enabled_web_search": {
+        "type": "boolean",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.settings.preview_feature_uses_artifacts": {
+        "type": "boolean",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.settings.thinking_mode": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.settings.tool_search_mode": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.summary": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.type": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.updated_at": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.uuid": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.url": {
+        "type": "string",
+        "presenceRate": 0.5,
+        "nullRate": 0
+      }
+    }
+  },
+  "provenance": {
+    "v1-conversation": {
+      "dedupKey.messageUuid": "$.response.current_leaf_message_uuid",
+      "ts": "$.response.updated_at",
+      "model": "$.response.model",
+      "promptChars": "$.request.prompt",
+      "responseChars": "$.response.chat_messages[1].content[*].text"
+    },
+    "v1-stream": {
+      "dedupKey.messageUuid": "$.response.message.uuid",
+      "ts": "$.response.message.content[0].start_timestamp",
+      "model": "$.response.message.model",
+      "responseChars": "$.response.message.content[*].text"
+    }
+  }
+}

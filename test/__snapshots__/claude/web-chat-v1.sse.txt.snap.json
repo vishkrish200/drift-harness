@@ -1,0 +1,17 @@
+{
+  "dedupKey": "6c3d006e301fde7ed3fe0cb4558b6bfbe00457ccc08c8df1dd7ce7de1fee19c4",
+  "provider": "claude",
+  "surface": "web",
+  "formatGeneration": "v1-stream",
+  "ts": "2026-07-02T06:08:39.743876922Z",
+  "model": "claude-fable-5",
+  "promptChars": 0,
+  "responseChars": 3,
+  "usage": null,
+  "provenance": {
+    "dedupKey.messageUuid": "$.response.message.uuid",
+    "ts": "$.response.message.content[0].start_timestamp",
+    "model": "$.response.message.model",
+    "responseChars": "$.response.message.content[*].text"
+  }
+}
