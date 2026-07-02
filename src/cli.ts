@@ -3,6 +3,7 @@ import { basename, dirname, join } from 'node:path'
 import { PROVIDERS, type Provider } from './schema'
 import { registry } from './parsers'
 import { loadSseFixture } from './sse'
+import { loadBatchexecuteFixture } from './batchexecute'
 import { fingerprintRecords } from './fingerprint'
 import { buildBaseline, diffAgainstBaseline, renderFindings, type Baseline } from './drift'
 import { classify } from './dispatch'
@@ -24,7 +25,9 @@ usage:
 
 function loadPayload(file: string): unknown {
   const text = readFileSync(file, 'utf8')
-  return file.endsWith('.sse.txt') ? loadSseFixture(text) : JSON.parse(text)
+  if (file.endsWith('.batchexecute.txt')) return loadBatchexecuteFixture(text)
+  if (file.endsWith('.sse.txt')) return loadSseFixture(text)
+  return JSON.parse(text)
 }
 
 function asProvider(s: string): Provider {

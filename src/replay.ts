@@ -4,6 +4,7 @@ import type { CanonicalEvent, Provider, ProviderParser } from './schema'
 import { PROVIDERS } from './schema'
 import { classify } from './dispatch'
 import { loadSseFixture } from './sse'
+import { loadBatchexecuteFixture } from './batchexecute'
 
 // Replay harness: every registered parser over every committed fixture,
 // classification included — the regression net that keeps parser A's changes
@@ -49,6 +50,10 @@ export function loadFixtures(dir?: string): FixtureRef[] {
         const filePath = join(providerDir, entry)
         const content = readFileSync(filePath, 'utf8')
         payload = loadSseFixture(content)
+      } else if (entry.endsWith('.batchexecute.txt')) {
+        const filePath = join(providerDir, entry)
+        const content = readFileSync(filePath, 'utf8')
+        payload = loadBatchexecuteFixture(content)
       } else {
         // Ignore all other files (.gitkeep, etc.)
         continue

@@ -100,7 +100,7 @@ $ npx tsx src/cli.ts replay
 chatgpt  3 fixtures: 2 complete, 1 partial
   chatgpt/web-chat-v1.sse.txt [v1] partial — missing: promptChars
 claude  2 fixtures: 2 complete
-gemini  no fixtures
+gemini  1 fixture: 1 complete
 ```
 
 ## The claude parsers: real captures, and two truths the schema has to carry
@@ -127,13 +127,35 @@ Both formats carry the assistant message uuid, so both parsers derive
 `dedupKey` from it alone: the same exchange captured through either format
 dedupes to the same key (asserted in `test/claude.test.ts`).
 
+## The gemini parser: the strongest case for provenance
+
+`fixtures/gemini/` holds a real, sanitized capture of Gemini's `batchexecute`
+StreamGenerate RPC — Google's `)]}'`-prefixed, length-delimited stream of
+stringified-JSON-in-JSON, reassembled to its final snapshot before parsing
+(`src/batchexecute.ts`, wired into the loader exactly like the SSE path). The
+reassembled record is a **positional array with no field names**:
+
+```
+response[1][1]        = the response id      ("r_...")
+response[4][0][1][0]  = the model's reply text
+```
+
+Nothing here is self-describing. If Google reindexes an array, a field moves
+with **zero surface signal** — no renamed key to notice, no type change, just
+`[4][0][1][0]` quietly reading null. That's the silent-zero bug in its purest
+form, and the recorded provenance path is the only thing that can name it.
+Gemini web also carries no token usage, no model id, and no timestamp in the
+response, so the parser declares none of those paths — three more honest
+"never had it" absences rather than drift.
+
 ## Layout
 
 ```
 src/schema.ts        canonical event (zod) + the ProviderParser contract
 src/jsonpath.ts      the one shared primitive: $.a.b[*].c reads/walks
 src/sse.ts           token-by-token SSE deltas -> one record before parsing
-src/parsers/         chatgpt v1+v2, claude conversation+stream; gemini awaits capture
+src/parsers/         chatgpt v1+v2, claude conversation+stream, gemini batchexecute
+src/batchexecute.ts  gemini's )]}'-prefixed chunk stream -> one record
 src/fingerprint.ts   corpus -> path -> {type, presenceRate, nullRate}
 src/drift.ts         baseline build + severity-ranked diff
 src/dispatch.ts      structural fingerprint match -> parser generation routing
@@ -167,9 +189,7 @@ snapshot isolation all come for free — the machinery is the point.
 No cost math, no identity resolution, no dashboard, no database, no capture
 code (fixtures are captured manually and committed). The chatgpt fixtures are
 hand-written stubs in the real envelope shape so the pipeline runs end-to-end;
-the claude fixtures are real sanitized captures. The gemini parser is
-intentionally unregistered until a real capture lands — fabricating "real"
-payloads would defeat the purpose of a fixture corpus.
+the claude and gemini fixtures are real sanitized captures.
 
 One known ceiling, on purpose: baselines fingerprint per provider, so a corpus
 mixing formats dilutes per-path presence rates (a path in all stream captures

@@ -1,0 +1,15 @@
+{
+  "dedupKey": "cebf5aff1cd7187e55f00b05131ee8fb9d0d3f43affc656cba50f964824c21e7",
+  "provider": "gemini",
+  "surface": "web",
+  "formatGeneration": "v1",
+  "ts": "1970-01-01T00:00:00.000Z",
+  "model": "unknown",
+  "promptChars": 0,
+  "responseChars": 110,
+  "usage": null,
+  "provenance": {
+    "dedupKey.responseId": "$.response[1][1]",
+    "responseChars": "$.response[4][0][1][0]"
+  }
+}
