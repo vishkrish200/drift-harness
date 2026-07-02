@@ -4,6 +4,12 @@ Parser reliability machinery for AI-tool network payloads. The product this
 supports is only as accurate as its worst-maintained parser — and parsers for
 vendor payloads don't break loudly, they break **in silence**.
 
+Two layers: **drift detection** (a vendor moves a field, the parser silently
+reads null, `check` names the exact break) and a **reconciler** (the same
+activity arrives from several surfaces at different times and must fold into one
+revisable event on a stable key without double-counting). Both run on real,
+sanitized captures from ChatGPT, Claude, and Gemini.
+
 ## The failure mode, live
 
 The OpenAI API returns token usage at `metadata.usage`. A vendor refresh moves
@@ -202,6 +208,48 @@ In every case the naive parse still exits 0 with a silently-zeroed field; the
 provenance path is what turns that silence into a named alert. (The `*.v2.json`
 artifacts are gitignored — regenerate them with `mutate` as shown.)
 
+## Late facts, one revisable event: `reconcile`
+
+The canonical event is born incomplete. The same conversation is seen from
+different surfaces at different times — the browser sighting carries no token
+usage, the API sighting arrives hours later *with* it — and every source
+redelivers at least once. Store each sighting and you double-count (a
+contract-ending bug in an ROI tool); overwrite blindly and you lose facts or
+assert wrong ones.
+
+`reconcile` folds sightings, in arrival order, onto the `dedupKey` — making that
+key (which the parsers already compute) load-bearing. One event per key, filled
+in as news arrives:
+
+```console
+$ npx tsx src/cli.ts reconcile fixtures/reconcile/demo-deliveries.json
+demo-aaa chatgpt [conflicted] sources=web,api,billing
+  backfilled promptChars from api (delivery 1)
+  backfilled usage from api (delivery 1)
+  CONFLICT model: kept "gpt-5-5" (web) over "gpt-4o" (billing)
+demo-bbb chatgpt [awaiting-usage] sources=web
+$ echo $?
+1
+```
+
+The rules are the same honesty stance as the drift side:
+- **dedup** — sightings sharing a `dedupKey` fold into one event, never two.
+- **backfill** — a field *unknown* in the current event (absent from its
+  provenance) is filled by a later sighting that knows it; the fill's source and
+  delivery index are recorded. `usage: null` → the API's numbers, in place.
+- **idempotent** — re-applying an identical sighting changes nothing (sources
+  redeliver constantly; this is what stops the double-count).
+- **conflict** — two sightings that both *know* a field but disagree are
+  **flagged, not silently overwritten** — unless a delivery is marked
+  authoritative, which wins and is logged. Better a flagged conflict than a
+  confidently wrong number.
+
+Provenance does double duty: on the parser side it says *where* a field was
+read; here it says *whether* a field is known at all, which is exactly the
+signal backfill and conflict-detection need. `awaiting-usage` is an honest
+status, not a zero — the same "never had it vs. lost it" distinction, now across
+time instead of across surfaces.
+
 ## Layout
 
 ```
@@ -216,8 +264,9 @@ src/drift.ts         baseline build + severity-ranked diff
 src/dispatch.ts      structural fingerprint match -> parser generation routing
 src/mutate.ts        deterministic drift fabrication, per provider
 src/replay.ts        every parser x every fixture + coverage report
+src/reconcile.ts     partial sightings -> one revisable event on dedupKey
 .github/workflows/   CI: typecheck + tests + replay on every push
-test/                74 tests; one snapshot FILE per fixture, so a change to
+test/                82 tests; one snapshot FILE per fixture, so a change to
                      parser A physically cannot alter parser B's snapshots
 ```
 
@@ -231,7 +280,7 @@ shape and routes; parsers never see a delta.
 
 ```console
 npm install
-npm test          # 74 tests
+npm test          # 82 tests
 npm run typecheck
 npm run drift -- baseline   # (re)build baselines from the fixture corpus
 ```

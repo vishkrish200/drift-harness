@@ -1,0 +1,116 @@
+[
+  {
+    "source": "web",
+    "event": {
+      "dedupKey": "demo-aaa-0001",
+      "provider": "chatgpt",
+      "surface": "web",
+      "formatGeneration": "web-v1",
+      "ts": "2026-07-02T20:19:23.000Z",
+      "model": "gpt-5-5",
+      "promptChars": 0,
+      "responseChars": 3,
+      "usage": null,
+      "provenance": {
+        "dedupKey.conversationId": "$.response.conversation_id",
+        "dedupKey.messageId": "$.response.message.id",
+        "ts": "$.response.message.create_time",
+        "model": "$.response.message.metadata.model_slug",
+        "responseChars": "$.response.message.content.parts[*]"
+      }
+    }
+  },
+  {
+    "source": "api",
+    "event": {
+      "dedupKey": "demo-aaa-0001",
+      "provider": "chatgpt",
+      "surface": "api",
+      "formatGeneration": "v1",
+      "ts": "2026-07-02T20:19:23.000Z",
+      "model": "gpt-5-5",
+      "promptChars": 34,
+      "responseChars": 3,
+      "usage": { "inputTokens": 21, "outputTokens": 118 },
+      "provenance": {
+        "dedupKey.conversationId": "$.response.conversation_id",
+        "dedupKey.messageId": "$.response.message.id",
+        "ts": "$.response.message.create_time",
+        "model": "$.response.message.metadata.model_slug",
+        "promptChars": "$.request.messages[*].content.parts[*]",
+        "responseChars": "$.response.message.content.parts[*]",
+        "usage.inputTokens": "$.response.message.metadata.usage.input_tokens",
+        "usage.outputTokens": "$.response.message.metadata.usage.output_tokens"
+      }
+    }
+  },
+  {
+    "source": "api",
+    "event": {
+      "dedupKey": "demo-aaa-0001",
+      "provider": "chatgpt",
+      "surface": "api",
+      "formatGeneration": "v1",
+      "ts": "2026-07-02T20:19:23.000Z",
+      "model": "gpt-5-5",
+      "promptChars": 34,
+      "responseChars": 3,
+      "usage": { "inputTokens": 21, "outputTokens": 118 },
+      "provenance": {
+        "dedupKey.conversationId": "$.response.conversation_id",
+        "dedupKey.messageId": "$.response.message.id",
+        "ts": "$.response.message.create_time",
+        "model": "$.response.message.metadata.model_slug",
+        "promptChars": "$.request.messages[*].content.parts[*]",
+        "responseChars": "$.response.message.content.parts[*]",
+        "usage.inputTokens": "$.response.message.metadata.usage.input_tokens",
+        "usage.outputTokens": "$.response.message.metadata.usage.output_tokens"
+      }
+    }
+  },
+  {
+    "source": "web",
+    "event": {
+      "dedupKey": "demo-bbb-0002",
+      "provider": "chatgpt",
+      "surface": "web",
+      "formatGeneration": "web-v1",
+      "ts": "2026-07-02T21:05:11.000Z",
+      "model": "gpt-5-5",
+      "promptChars": 0,
+      "responseChars": 5,
+      "usage": null,
+      "provenance": {
+        "dedupKey.conversationId": "$.response.conversation_id",
+        "dedupKey.messageId": "$.response.message.id",
+        "ts": "$.response.message.create_time",
+        "model": "$.response.message.metadata.model_slug",
+        "responseChars": "$.response.message.content.parts[*]"
+      }
+    }
+  },
+  {
+    "source": "billing",
+    "event": {
+      "dedupKey": "demo-aaa-0001",
+      "provider": "chatgpt",
+      "surface": "api",
+      "formatGeneration": "v1",
+      "ts": "2026-07-02T20:19:23.000Z",
+      "model": "gpt-4o",
+      "promptChars": 34,
+      "responseChars": 3,
+      "usage": { "inputTokens": 21, "outputTokens": 118 },
+      "provenance": {
+        "dedupKey.conversationId": "$.response.conversation_id",
+        "dedupKey.messageId": "$.response.message.id",
+        "ts": "$.response.message.create_time",
+        "model": "$.response.message.metadata.model_slug",
+        "promptChars": "$.request.messages[*].content.parts[*]",
+        "responseChars": "$.response.message.content.parts[*]",
+        "usage.inputTokens": "$.response.message.metadata.usage.input_tokens",
+        "usage.outputTokens": "$.response.message.metadata.usage.output_tokens"
+      }
+    }
+  }
+]

@@ -9,6 +9,7 @@ import { buildBaseline, diffAgainstBaseline, diffAgainstGeneration, renderFindin
 import { classify } from './dispatch'
 import { mutations } from './mutate'
 import { loadFixtures, replayAll, renderCoverageReport } from './replay'
+import { reconcile, renderReconcileReport, type Delivery } from './reconcile'
 
 const BASELINE_DIR = 'baselines'
 
@@ -22,6 +23,8 @@ usage:
                                              the sharper check on multi-format providers. exit 1 on HIGH drift
   drift replay                               all parsers x all fixtures (skips *.v2.json); coverage; exit 1 on failures
   drift mutate <file> [provider]             write the vendor's next UI refresh as <name>.v2.json
+  drift reconcile <deliveries.json>          fold partial sightings onto dedupKey; backfill late facts;
+                                             flag conflicts; exit 1 on an unresolved conflict
 `
 
 function loadPayload(file: string): unknown {
@@ -124,6 +127,14 @@ function cmdMutate(file: string, explicit?: string): number {
   return 0
 }
 
+function cmdReconcile(file: string): number {
+  const deliveries = JSON.parse(readFileSync(file, 'utf8')) as Delivery[]
+  const result = reconcile(deliveries)
+  console.log(renderReconcileReport(result))
+  // exit 1 if any event has an unresolved conflict — a number we can't trust
+  return result.events.some((e) => e.conflicts.some((c) => !c.resolvedByAuthority)) ? 1 : 0
+}
+
 function main(): number {
   const [cmd, ...rest] = process.argv.slice(2)
   switch (cmd) {
@@ -140,6 +151,9 @@ function main(): number {
     case 'mutate':
       if (!rest[0]) throw new Error('mutate: missing <file>')
       return cmdMutate(rest[0], rest[1])
+    case 'reconcile':
+      if (!rest[0]) throw new Error('reconcile: missing <deliveries.json>')
+      return cmdReconcile(rest[0])
     default:
       console.log(USAGE)
       return cmd ? 1 : 0
