@@ -1,0 +1,31 @@
+: streaming conversation response
+
+event: delta
+data: {"message": {"id": "msg-4c8a1f26-7e3b-4d9a-b25c-6f1e8a9d3c72", "author": {"role": "assistant"}, "create_time": 1782724508.734, "content": {"content_type": "text", "parts": ["`let` declares a block-scoped variable that"]}, "status": "in_progress"}, "conversation_id": "conv-1d6e9b47-2a8c-4f13-9e5d-7b3a0c8f21d5"}
+
+event: delta
+data: {"message": {"id": "msg-4c8a1f26-7e3b-4d9a-b25c-6f1e8a9d3c72", "author": {"role": "assistant"}, "create_time": 1782724508.734, "content": {"content_type": "text", "parts": ["`let` declares a block-scoped variable that can be reassigned later. `const` also declares"]}, "status": "in_progress"}, "conversation_id": "conv-1d6e9b47-2a8c-4f13-9e5d-7b3a0c8f21d5"}
+
+event: delta
+data: {"message": {"id": "msg-4c8a1f26-7e3b-4d9a-b25c-6f1e8a9d3c72", "author": {"role": "assistant"}, "create_time": 1782724508.734, "content": {"content_type": "text", "parts": ["`let` declares a block-scoped variable that can be reassigned later. `const` also declares a block-scoped variable, but it cannot be"]}, "status": "in_progress"}, "conversation_id": "conv-1d6e9b47-2a8c-4f13-9e5d-7b3a0c8f21d5"}
+
+event: delta
+data: {"message": {"id": "msg-4c8a1f26-7e3b-4d9a-b25c-6f1e8a9d3c72", "author": {"role": "assistant"}, "create_time": 1782724508.734, "content": {"content_type": "text", "parts": ["`let` declares a block-scoped variable that can be reassigned later. `const` also declares a block-scoped variable, but it cannot be reassigned after its initial value is"]}, "status": "in_progress"}, "conversation_id": "conv-1d6e9b47-2a8c-4f13-9e5d-7b3a0c8f21d5"}
+
+event: delta
+data: {"message": {"id": "msg-4c8a1f26-7e3b-4d9a-b25c-6f1e8a9d3c72", "author": {"role": "assistant"}, "create_time": 1782724508.734, "content": {"content_type": "text", "parts": ["`let` declares a block-scoped variable that can be reassigned later. `const` also declares a block-scoped variable, but it cannot be reassigned after its initial value is set. Note that `const` only prevents"]}, "status": "in_progress"}, "conversation_id": "conv-1d6e9b47-2a8c-4f13-9e5d-7b3a0c8f21d5"}
+
+: heartbeat
+
+event: delta
+data: {"message": {"id": "msg-4c8a1f26-7e3b-4d9a-b25c-6f1e8a9d3c72", "author": {"role": "assistant"}, "create_time": 1782724508.734, "content": {"content_type": "text", "parts": ["`let` declares a block-scoped variable that can be reassigned later. `const` also declares a block-scoped variable, but it cannot be reassigned after its initial value is set. Note that `const` only prevents reassignment of the binding itself — if"]}, "status": "in_progress"}, "conversation_id": "conv-1d6e9b47-2a8c-4f13-9e5d-7b3a0c8f21d5"}
+
+event: delta
+data: {"message": {"id": "msg-4c8a1f26-7e3b-4d9a-b25c-6f1e8a9d3c72", "author": {"role": "assistant"}, "create_time": 1782724508.734, "content": {"content_type": "text", "parts": ["`let` declares a block-scoped variable that can be reassigned later. `const` also declares a block-scoped variable, but it cannot be reassigned after its initial value is set. Note that `const` only prevents reassignment of the binding itself — if the value is an object or array,"]}, "status": "in_progress"}, "conversation_id": "conv-1d6e9b47-2a8c-4f13-9e5d-7b3a0c8f21d5"}
+
+event: delta
+data: {"message": {"id": "msg-4c8a1f26-7e3b-4d9a-b25c-6f1e8a9d3c72", "author": {"role": "assistant"}, "create_time": 1782724508.734, "content": {"content_type": "text", "parts": ["`let` declares a block-scoped variable that can be reassigned later. `const` also declares a block-scoped variable, but it cannot be reassigned after its initial value is set. Note that `const` only prevents reassignment of the binding itself — if the value is an object or array, its contents can still be mutated."]}, "status": "finished_successfully", "metadata": {"model_slug": "gpt-4o", "usage": {"input_tokens": 14, "output_tokens": 84}}}, "conversation_id": "conv-1d6e9b47-2a8c-4f13-9e5d-7b3a0c8f21d5"}
+
+event: done
+data: [DONE]
+

@@ -1,4 +1,7 @@
+import { createHash } from 'node:crypto'
+import { CanonicalEventSchema } from '../schema'
 import type { CanonicalEvent, FieldPaths, ProviderParser } from '../schema'
+import { getAtPath, isMissing } from '../jsonpath'
 
 // ---------------------------------------------------------------------------
 // ChatGPT web capture — fixture envelope convention
@@ -56,6 +59,14 @@ const SHARED_FINGERPRINT = [
   '$.response.message.metadata.model_slug',
 ]
 
+const EPOCH_ISO = '1970-01-01T00:00:00.000Z'
+
+/** Sum of string lengths in a [*] fan-out result, ignoring non-string elements. */
+function sumStringLengths(value: unknown): number {
+  if (!Array.isArray(value)) return 0
+  return value.reduce((total: number, el) => (typeof el === 'string' ? total + el.length : total), 0)
+}
+
 /**
  * parse() contract (both generations; implement once, parameterized by paths):
  * - Read every entry in `paths` via getAtPath; resolved reads land in the
@@ -73,6 +84,77 @@ const SHARED_FINGERPRINT = [
  * - Validate the result with CanonicalEventSchema.parse before returning.
  * - Pure: no Date.now(), no randomness.
  */
+function parseChatgptWeb(paths: FieldPaths, generation: string, payload: unknown): CanonicalEvent {
+  const provenance: Record<string, string> = {}
+
+  const read = (field: string): unknown => {
+    const path = paths[field]
+    if (path === undefined) return undefined
+    const value = getAtPath(payload, path)
+    if (!isMissing(value)) provenance[field] = path
+    return value
+  }
+
+  // --- dedupKey ---------------------------------------------------------
+  const conversationId = read('dedupKey.conversationId')
+  const messageId = read('dedupKey.messageId')
+  let dedupKey: string
+  if (isMissing(conversationId) || isMissing(messageId)) {
+    delete provenance['dedupKey.conversationId']
+    delete provenance['dedupKey.messageId']
+    dedupKey = createHash('sha256').update(JSON.stringify(payload)).digest('hex')
+  } else {
+    dedupKey = createHash('sha256').update(`chatgpt:${String(conversationId)}:${String(messageId)}`).digest('hex')
+  }
+
+  // --- ts -----------------------------------------------------------------
+  const rawTs = read('ts')
+  let ts: string
+  if (typeof rawTs === 'number') {
+    ts = new Date(rawTs * 1000).toISOString()
+  } else {
+    delete provenance.ts
+    ts = EPOCH_ISO
+  }
+
+  // --- model ----------------------------------------------------------------
+  const rawModel = read('model')
+  const model = isMissing(rawModel) ? 'unknown' : String(rawModel)
+
+  // --- promptChars / responseChars ------------------------------------------
+  const rawPromptParts = read('promptChars')
+  const promptChars = sumStringLengths(rawPromptParts)
+
+  const rawResponseParts = read('responseChars')
+  const responseChars = sumStringLengths(rawResponseParts)
+
+  // --- usage ------------------------------------------------------------
+  const rawInputTokens = read('usage.inputTokens')
+  const rawOutputTokens = read('usage.outputTokens')
+  let usage: CanonicalEvent['usage'] = null
+  if (typeof rawInputTokens === 'number' && typeof rawOutputTokens === 'number') {
+    usage = { inputTokens: rawInputTokens, outputTokens: rawOutputTokens }
+  } else {
+    delete provenance['usage.inputTokens']
+    delete provenance['usage.outputTokens']
+  }
+
+  const event: CanonicalEvent = {
+    dedupKey,
+    provider: 'chatgpt',
+    surface: 'web',
+    formatGeneration: generation,
+    ts,
+    model,
+    promptChars,
+    responseChars,
+    usage,
+    provenance,
+  }
+
+  return CanonicalEventSchema.parse(event)
+}
+
 export const chatgptWebV1: ProviderParser = {
   provider: 'chatgpt',
   surface: 'web',
@@ -80,7 +162,7 @@ export const chatgptWebV1: ProviderParser = {
   paths: CHATGPT_WEB_V1_PATHS,
   fingerprintPaths: [...SHARED_FINGERPRINT, '$.response.message.metadata.usage'],
   parse(payload: unknown): CanonicalEvent {
-    throw new Error('not implemented: chatgptWebV1.parse')
+    return parseChatgptWeb(CHATGPT_WEB_V1_PATHS, 'v1', payload)
   },
 }
 
@@ -91,7 +173,7 @@ export const chatgptWebV2: ProviderParser = {
   paths: CHATGPT_WEB_V2_PATHS,
   fingerprintPaths: [...SHARED_FINGERPRINT, '$.response.message.metadata.client_telemetry'],
   parse(payload: unknown): CanonicalEvent {
-    throw new Error('not implemented: chatgptWebV2.parse')
+    return parseChatgptWeb(CHATGPT_WEB_V2_PATHS, 'v2', payload)
   },
 }
 

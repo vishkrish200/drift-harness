@@ -1,0 +1,23 @@
+{
+  "dedupKey": "dc49c188d37139c7735835c0c77fdbeea644aea12ffde2c94b21a81f680d065c",
+  "provider": "chatgpt",
+  "surface": "web",
+  "formatGeneration": "v1",
+  "ts": "2026-06-29T09:15:08.734Z",
+  "model": "gpt-4o",
+  "promptChars": 0,
+  "responseChars": 315,
+  "usage": {
+    "inputTokens": 14,
+    "outputTokens": 84
+  },
+  "provenance": {
+    "dedupKey.conversationId": "$.response.conversation_id",
+    "dedupKey.messageId": "$.response.message.id",
+    "ts": "$.response.message.create_time",
+    "model": "$.response.message.metadata.model_slug",
+    "responseChars": "$.response.message.content.parts[*]",
+    "usage.inputTokens": "$.response.message.metadata.usage.input_tokens",
+    "usage.outputTokens": "$.response.message.metadata.usage.output_tokens"
+  }
+}

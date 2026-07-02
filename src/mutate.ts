@@ -15,6 +15,59 @@ export const mutations: Partial<Record<Provider, (payload: unknown) => unknown>>
   chatgpt: mutateChatgptV1ToV2,
 }
 
+interface ChatgptV1Usage {
+  input_tokens: number
+  output_tokens: number
+}
+
+function isChatgptV1Usage(value: unknown): value is ChatgptV1Usage {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    typeof (value as Record<string, unknown>).input_tokens === 'number' &&
+    typeof (value as Record<string, unknown>).output_tokens === 'number'
+  )
+}
+
 export function mutateChatgptV1ToV2(payload: unknown): unknown {
-  throw new Error('not implemented: mutateChatgptV1ToV2')
+  const cloned = structuredClone(payload)
+
+  const response =
+    typeof cloned === 'object' && cloned !== null
+      ? (cloned as Record<string, unknown>).response
+      : undefined
+  const message =
+    typeof response === 'object' && response !== null
+      ? (response as Record<string, unknown>).message
+      : undefined
+  const metadata =
+    typeof message === 'object' && message !== null
+      ? (message as Record<string, unknown>).metadata
+      : undefined
+
+  const usage =
+    typeof metadata === 'object' && metadata !== null
+      ? (metadata as Record<string, unknown>).usage
+      : undefined
+
+  if (!isChatgptV1Usage(usage)) {
+    throw new Error(
+      'input is not a chatgpt v1 payload (no usage at $.response.message.metadata.usage)',
+    )
+  }
+
+  const metadataRecord = metadata as Record<string, unknown>
+  delete metadataRecord.usage
+  metadataRecord.client_telemetry = {
+    aggregate: {
+      tokens: {
+        usage: {
+          prompt_tokens: usage.input_tokens,
+          completion_tokens: usage.output_tokens,
+        },
+      },
+    },
+  }
+
+  return cloned
 }

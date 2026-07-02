@@ -7,7 +7,18 @@
  * - Skip the `[DONE]` sentinel and any non-JSON data line.
  */
 export function parseSseStream(text: string): unknown[] {
-  throw new Error('not implemented: parseSseStream')
+  const frames: unknown[] = []
+  for (const line of text.split('\n')) {
+    if (!line.startsWith('data:')) continue
+    const data = line.slice('data:'.length).trim()
+    if (data === '' || data === '[DONE]') continue
+    try {
+      frames.push(JSON.parse(data))
+    } catch {
+      // Non-JSON data line — skip.
+    }
+  }
+  return frames
 }
 
 /**
@@ -17,7 +28,23 @@ export function parseSseStream(text: string): unknown[] {
  * final complete frame while staying provider-agnostic.)
  */
 export function reassemble(frames: unknown[]): unknown {
-  throw new Error('not implemented: reassemble')
+  return frames.reduce((acc, frame) => deepMerge(acc, frame), undefined as unknown)
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function deepMerge(base: unknown, next: unknown): unknown {
+  if (isPlainObject(base) && isPlainObject(next)) {
+    const merged: Record<string, unknown> = { ...base }
+    for (const key of Object.keys(next)) {
+      merged[key] = deepMerge(base[key], next[key])
+    }
+    return merged
+  }
+  // Arrays and scalars (and any type mismatch) replace wholesale.
+  return next
 }
 
 /**
@@ -25,5 +52,5 @@ export function reassemble(frames: unknown[]): unknown {
  * stream, so the loadable record is `{ response: reassemble(frames) }`.
  */
 export function loadSseFixture(text: string): unknown {
-  throw new Error('not implemented: loadSseFixture')
+  return { response: reassemble(parseSseStream(text)) }
 }
