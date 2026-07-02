@@ -1,0 +1,147 @@
+# drift-harness
+
+Parser reliability machinery for AI-tool network payloads. The product this
+supports is only as accurate as its worst-maintained parser — and parsers for
+vendor payloads don't break loudly, they break **in silence**.
+
+## The failure mode, live
+
+A vendor ships a UI refresh. The usage block moves three levels deeper and its
+keys get renamed. Nothing throws. Watch:
+
+```console
+$ npx tsx src/cli.ts mutate fixtures/chatgpt/web-chat-v1.json
+fixtures/chatgpt/web-chat-v1.v2.json: usage moved three levels deeper, token keys renamed — nothing throws.
+```
+
+**The naive parse succeeds.** Exit 0, valid event, and the tool's cost silently
+goes to zero on every dashboard:
+
+```console
+$ npx tsx src/cli.ts parse fixtures/chatgpt/web-chat-v1.v2.json chatgpt/v1
+{
+  "model": "gpt-4o",
+  "promptChars": 92,
+  "responseChars": 622,
+  "usage": null,          ← the bug. no error, no log line, nothing.
+  ...
+}
+$ echo $?
+0
+```
+
+**`check` on the same payload names the exact break** — which canonical field,
+read from which JSON path, by which parser generation:
+
+```console
+$ npx tsx src/cli.ts check fixtures/chatgpt/web-chat-v1.v2.json
+[HIGH] $.response.message.metadata.usage.input_tokens — usage.inputTokens: usage.inputTokens is read from $.response.message.metadata.usage.input_tokens (v1) — path missing from payload
+[HIGH] $.response.message.metadata.usage.output_tokens — usage.outputTokens: usage.outputTokens is read from $.response.message.metadata.usage.output_tokens (v1) — path missing from payload
+[MEDIUM] $.response.message.metadata.usage — was present in >=90% of baseline records but is absent from this payload
+[LOW] $.response.message.metadata.client_telemetry.aggregate.tokens.usage.prompt_tokens — appears in this payload but was never observed in the baseline
+...
+$ echo $?
+1
+```
+
+That side-by-side is the whole repo. The LOW findings even point at where the
+field went. And once a v2 parser is registered, dispatch routes the new format
+automatically — both generations live at once:
+
+```console
+$ npx tsx src/cli.ts parse fixtures/chatgpt/web-chat-v1.v2.json
+classified as chatgpt/web/v2
+  "usage": { "inputTokens": 21, "outputTokens": 118 }
+```
+
+## Why this catches drift when generic diffing doesn't
+
+Every parser emits a `CanonicalEvent` whose **provenance** maps each extracted
+field to the JSON path it was actually read from:
+
+```json
+"provenance": {
+  "usage.inputTokens": "$.response.message.metadata.usage.input_tokens",
+  "model": "$.response.message.metadata.model_slug"
+}
+```
+
+`baseline` fingerprints the fixture corpus (every path → type, presenceRate,
+nullRate) **and** persists each parser generation's provenance map. `check`
+then diffs a payload against both:
+
+| Severity | Meaning |
+|---|---|
+| **HIGH** | a path some parser reads a field from is missing/null — the silent-zero bug |
+| MEDIUM | a reliably-present path vanished, or a type changed |
+| LOW | a new path appeared (usually where the field moved) |
+
+Two guards keep it honest: HIGH only fires for paths with baseline
+presenceRate ≥ 0.9 (so legitimately-flaky paths — e.g. `request.*` absent from
+SSE-only captures — don't cry wolf), and a provider that genuinely never emits
+usage simply has no usage provenance, so "never had it" is distinguishable
+from "had it, lost it."
+
+## Commands
+
+```console
+npx tsx src/cli.ts parse <file> [provider/generation]   # naive parse; ALWAYS exits 0 (that's the bug)
+npx tsx src/cli.ts baseline [provider]                  # fixture corpus -> baselines/<provider>.json (skips *.v2.json)
+npx tsx src/cli.ts check <file> [provider]              # diff against baseline; exit 1 on HIGH drift
+npx tsx src/cli.ts replay                               # all parsers x all fixtures; coverage report
+npx tsx src/cli.ts mutate <file> [provider]             # fabricate the vendor's next UI refresh
+```
+
+`replay` prints honest coverage — the SSE capture legitimately lacks the
+request half, so promptChars is reported missing, not papered over:
+
+```console
+$ npx tsx src/cli.ts replay
+chatgpt  3 fixtures: 2 complete, 1 partial
+  chatgpt/web-chat-v1.sse.txt [v1] partial — missing: promptChars
+claude  no fixtures
+gemini  no fixtures
+```
+
+## Layout
+
+```
+src/schema.ts        canonical event (zod) + the ProviderParser contract
+src/jsonpath.ts      the one shared primitive: $.a.b[*].c reads/walks
+src/sse.ts           token-by-token SSE deltas -> one record before parsing
+src/parsers/         chatgpt v1+v2 live; claude/gemini await captured fixtures
+src/fingerprint.ts   corpus -> path -> {type, presenceRate, nullRate}
+src/drift.ts         baseline build + severity-ranked diff
+src/dispatch.ts      structural fingerprint match -> parser generation routing
+src/mutate.ts        deterministic v1 -> v2 fixture fabrication
+src/replay.ts        every parser x every fixture + coverage report
+test/                43 tests; one snapshot FILE per fixture, so a change to
+                     parser A physically cannot alter parser B's snapshots
+```
+
+## Run it
+
+```console
+npm install
+npm test          # 43 tests
+npm run typecheck
+```
+
+The mutated fixture and baseline are committed, so `check` reproduces the HIGH
+alert from a fresh clone.
+
+## Adding a provider
+
+Drop sanitized captures in `fixtures/<provider>/` (`.json`, or `.sse.txt` for
+raw streams), declare a `FieldPaths` map + `fingerprintPaths` in
+`src/parsers/<provider>.ts` following `chatgpt.ts`, register it in
+`parsers/index.ts`, run `baseline`. The detector, dispatch, replay, and
+snapshot isolation all come for free — the machinery is the point.
+
+## Deliberate non-scope
+
+No cost math, no identity resolution, no dashboard, no database, no capture
+code (fixtures are captured manually and committed). The chatgpt fixtures are
+hand-written stubs in the real envelope shape so the pipeline runs end-to-end;
+claude/gemini parsers are intentionally unregistered until real captures land —
+fabricating "real" payloads would defeat the purpose of a fixture corpus.
