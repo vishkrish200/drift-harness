@@ -5,7 +5,7 @@ import { registry } from './parsers'
 import { loadSseFixture } from './sse'
 import { loadBatchexecuteFixture } from './batchexecute'
 import { fingerprintRecords } from './fingerprint'
-import { buildBaseline, diffAgainstBaseline, renderFindings, type Baseline } from './drift'
+import { buildBaseline, diffAgainstBaseline, diffAgainstGeneration, renderFindings, type Baseline } from './drift'
 import { classify } from './dispatch'
 import { mutations } from './mutate'
 import { loadFixtures, replayAll, renderCoverageReport } from './replay'
@@ -18,8 +18,9 @@ usage:
   drift parse <file> [provider/generation]   naive parse; ALWAYS exits 0 (that's the bug)
   drift baseline [provider]                  fingerprint fixture corpus -> baselines/<provider>.json
                                              (skips *.v2.json — mutated fixtures simulate the future)
-  drift check <file> [provider]              diff payload against baseline; exit 1 on HIGH drift
-  drift replay                               all parsers x all fixtures; coverage report; exit 1 on failures
+  drift check <file> [provider[/generation]] diff payload against baseline; naming the generation is
+                                             the sharper check on multi-format providers. exit 1 on HIGH drift
+  drift replay                               all parsers x all fixtures (skips *.v2.json); coverage; exit 1 on failures
   drift mutate <file> [provider]             write the vendor's next UI refresh as <name>.v2.json
 `
 
@@ -87,13 +88,19 @@ function cmdBaseline(only?: string): number {
   return 0
 }
 
-function cmdCheck(file: string, explicit?: string): number {
+function cmdCheck(file: string, target?: string): number {
   const payload = loadPayload(file)
-  const provider = resolveProvider(payload, explicit)
+  // target may be "<provider>" or "<provider>/<generation>". Naming the
+  // generation is the sharper check: a drifted payload often no longer
+  // classifies as its own generation, so we compare against the DECLARED one.
+  const [explicitProvider, generation] = target ? target.split('/') : [undefined, undefined]
+  const provider = resolveProvider(payload, explicitProvider)
   const baselineFile = join(BASELINE_DIR, `${provider}.json`)
   if (!existsSync(baselineFile)) throw new Error(`${baselineFile} missing — run \`drift baseline\` first`)
   const baseline = JSON.parse(readFileSync(baselineFile, 'utf8')) as Baseline
-  const findings = diffAgainstBaseline(baseline, payload)
+  const findings = generation
+    ? diffAgainstGeneration(baseline, generation, payload)
+    : diffAgainstBaseline(baseline, payload)
   console.log(renderFindings(findings))
   return findings.some((f) => f.severity === 'high') ? 1 : 0
 }
@@ -110,10 +117,10 @@ function cmdMutate(file: string, explicit?: string): number {
   const mutation = mutations[provider]
   if (!mutation) throw new Error(`no mutation defined for ${provider}`)
   const mutated = mutation(payload)
-  const stem = basename(file).replace(/\.sse\.txt$|\.json$/, '')
+  const stem = basename(file).replace(/\.batchexecute\.txt$|\.sse\.txt$|\.json$/, '')
   const out = join(dirname(file), `${stem}.v2.json`)
   writeFileSync(out, JSON.stringify(mutated, null, 2) + '\n')
-  console.log(`${out}: usage moved three levels deeper, token keys renamed — nothing throws.`)
+  console.log(`${out}: a field moved / a key renamed — and nothing threw.`)
   return 0
 }
 

@@ -1,6 +1,6 @@
 {
   "provider": "gemini",
-  "createdAt": "2026-07-02T07:24:47.758Z",
+  "createdAt": "2026-07-02T07:45:38.715Z",
   "fixtureCount": 1,
   "fingerprint": {
     "sampleCount": 1,
@@ -61,6 +61,70 @@
     "v1": {
       "dedupKey.responseId": "$.response[1][1]",
       "responseChars": "$.response[4][0][1][0]"
+    }
+  },
+  "byGeneration": {
+    "v1": {
+      "fixtureCount": 1,
+      "fingerprint": {
+        "sampleCount": 1,
+        "paths": {
+          "$.response": {
+            "type": "array",
+            "presenceRate": 1,
+            "nullRate": 0
+          },
+          "$.response[*]": {
+            "type": "array|boolean|null|number|string",
+            "presenceRate": 1,
+            "nullRate": 0
+          },
+          "$.response[*][*]": {
+            "type": "array|boolean|null|string",
+            "presenceRate": 1,
+            "nullRate": 0
+          },
+          "$.response[*][*][*]": {
+            "type": "array|boolean|null|string",
+            "presenceRate": 1,
+            "nullRate": 0
+          },
+          "$.response[*][*][*][*]": {
+            "type": "array|boolean|null|number|string",
+            "presenceRate": 1,
+            "nullRate": 0
+          },
+          "$.response[*][*][*][*][*]": {
+            "type": "array|null|number|object|string",
+            "presenceRate": 1,
+            "nullRate": 0
+          },
+          "$.response[*][*][*][*][*].39": {
+            "type": "array",
+            "presenceRate": 1,
+            "nullRate": 0
+          },
+          "$.response[*][*][*][*][*].39[*]": {
+            "type": "null|number|string",
+            "presenceRate": 1,
+            "nullRate": 0
+          },
+          "$.response[*][*][*][*][*][*]": {
+            "type": "array|boolean|null|number|string",
+            "presenceRate": 1,
+            "nullRate": 0
+          },
+          "$.response[*][*][*][*][*][*][*]": {
+            "type": "null|number",
+            "presenceRate": 1,
+            "nullRate": 0
+          }
+        }
+      },
+      "paths": {
+        "dedupKey.responseId": "$.response[1][1]",
+        "responseChars": "$.response[4][0][1][0]"
+      }
     }
   }
 }

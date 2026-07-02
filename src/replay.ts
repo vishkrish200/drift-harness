@@ -42,6 +42,10 @@ export function loadFixtures(dir?: string): FixtureRef[] {
     for (const entry of entries) {
       let payload: unknown
 
+      // *.v2.json are transient `mutate` drift artifacts (a payload deliberately
+      // broken for the `check` demo), not corpus fixtures — never replay them.
+      if (entry.endsWith('.v2.json')) continue
+
       if (entry.endsWith('.json')) {
         const filePath = join(providerDir, entry)
         const content = readFileSync(filePath, 'utf8')

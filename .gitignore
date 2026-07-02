@@ -1,3 +1,6 @@
 node_modules/
 *.log
 .DS_Store
+
+# transient mutate drift artifacts (regenerate with `drift mutate`)
+*.v2.json

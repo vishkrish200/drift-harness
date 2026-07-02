@@ -87,17 +87,25 @@ from "had it, lost it."
 ```console
 npx tsx src/cli.ts parse <file> [provider/generation]   # naive parse; ALWAYS exits 0 (that's the bug)
 npx tsx src/cli.ts baseline [provider]                  # fixture corpus -> baselines/<provider>.json (skips *.v2.json)
-npx tsx src/cli.ts check <file> [provider]              # diff against baseline; exit 1 on HIGH drift
-npx tsx src/cli.ts replay                               # all parsers x all fixtures; coverage report
-npx tsx src/cli.ts mutate <file> [provider]             # fabricate the vendor's next UI refresh
+npx tsx src/cli.ts check <file> [provider[/generation]] # diff against baseline; naming the generation is
+                                                        #   the sharper check; exit 1 on HIGH drift
+npx tsx src/cli.ts replay                               # all parsers x all fixtures (skips *.v2.json)
+npx tsx src/cli.ts mutate <file> [provider]             # fabricate the vendor's next UI refresh as *.v2.json
 ```
+
+Naming the generation matters on a provider that emits several formats at
+once: a drifted payload often no longer classifies as its own generation, so
+`check <file> claude/v1-conversation` compares against the format you *expect*
+rather than letting classification chase a moved target. It also sidesteps
+cross-format dilution — a path load-bearing in one format isn't averaged below
+the alert threshold by the sibling formats that never carry it.
 
 `replay` prints honest coverage — the SSE capture legitimately lacks the
 request half, so promptChars is reported missing, not papered over:
 
 ```console
 $ npx tsx src/cli.ts replay
-chatgpt  3 fixtures: 2 complete, 1 partial
+chatgpt  2 fixtures: 1 complete, 1 partial
   chatgpt/web-chat-v1.sse.txt [v1] partial — missing: promptChars
 claude  2 fixtures: 2 complete
 gemini  1 fixture: 1 complete
@@ -148,6 +156,33 @@ Gemini web also carries no token usage, no model id, and no timestamp in the
 response, so the parser declares none of those paths — three more honest
 "never had it" absences rather than drift.
 
+## The same demo, on every provider's real capture
+
+`mutate` fabricates each vendor's plausible next refresh from a real capture,
+and `check` catches all three — each a different *kind* of silent break:
+
+```console
+# chatgpt: usage moves three levels deeper + keys renamed
+$ npx tsx src/cli.ts mutate fixtures/chatgpt/web-chat-v1.json
+$ npx tsx src/cli.ts check fixtures/chatgpt/web-chat-v1.v2.json
+[HIGH] $.response.message.metadata.usage.input_tokens — usage.inputTokens: ... path missing from payload
+[HIGH] $.response.message.metadata.usage.output_tokens — usage.outputTokens: ... path missing from payload
+
+# claude: an API renames chat_messages -> messages
+$ npx tsx src/cli.ts mutate fixtures/claude/web-chat-v1.json
+$ npx tsx src/cli.ts check fixtures/claude/web-chat-v1.v2.json claude/v1-conversation
+[HIGH] $.response.chat_messages[1].content[*].text — responseChars: ... path missing from payload
+
+# gemini: a new field shifts the positional array by one index
+$ npx tsx src/cli.ts mutate fixtures/gemini/web-chat-v1.batchexecute.txt
+$ npx tsx src/cli.ts check fixtures/gemini/web-chat-v1.v2.json
+[HIGH] $.response[4][0][1][0] — responseChars: ... path missing from payload
+```
+
+In every case the naive parse still exits 0 with a silently-zeroed field; the
+provenance path is what turns that silence into a named alert. (The `*.v2.json`
+artifacts are gitignored — regenerate them with `mutate` as shown.)
+
 ## Layout
 
 ```
@@ -159,9 +194,10 @@ src/batchexecute.ts  gemini's )]}'-prefixed chunk stream -> one record
 src/fingerprint.ts   corpus -> path -> {type, presenceRate, nullRate}
 src/drift.ts         baseline build + severity-ranked diff
 src/dispatch.ts      structural fingerprint match -> parser generation routing
-src/mutate.ts        deterministic v1 -> v2 fixture fabrication
+src/mutate.ts        deterministic drift fabrication, per provider
 src/replay.ts        every parser x every fixture + coverage report
-test/                43 tests; one snapshot FILE per fixture, so a change to
+.github/workflows/   CI: typecheck + tests + replay on every push
+test/                66 tests; one snapshot FILE per fixture, so a change to
                      parser A physically cannot alter parser B's snapshots
 ```
 
@@ -169,12 +205,13 @@ test/                43 tests; one snapshot FILE per fixture, so a change to
 
 ```console
 npm install
-npm test          # 43 tests
+npm test          # 66 tests
 npm run typecheck
+npm run drift -- baseline   # (re)build baselines from the fixture corpus
 ```
 
-The mutated fixture and baseline are committed, so `check` reproduces the HIGH
-alert from a fresh clone.
+Baselines are committed. Drift artifacts (`*.v2.json`) are gitignored — the
+demo above regenerates them with `mutate` in one command.
 
 ## Adding a provider
 

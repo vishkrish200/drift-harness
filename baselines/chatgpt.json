@@ -1,6 +1,6 @@
 {
   "provider": "chatgpt",
-  "createdAt": "2026-07-02T07:24:47.756Z",
+  "createdAt": "2026-07-02T07:45:38.713Z",
   "fixtureCount": 2,
   "fingerprint": {
     "sampleCount": 2,
@@ -182,6 +182,198 @@
       "responseChars": "$.response.message.content.parts[*]",
       "usage.inputTokens": "$.response.message.metadata.client_telemetry.aggregate.tokens.usage.prompt_tokens",
       "usage.outputTokens": "$.response.message.metadata.client_telemetry.aggregate.tokens.usage.completion_tokens"
+    }
+  },
+  "byGeneration": {
+    "v1": {
+      "fixtureCount": 2,
+      "fingerprint": {
+        "sampleCount": 2,
+        "paths": {
+          "$.captured_at": {
+            "type": "string",
+            "presenceRate": 0.5,
+            "nullRate": 0
+          },
+          "$.request": {
+            "type": "object",
+            "presenceRate": 0.5,
+            "nullRate": 0
+          },
+          "$.request.action": {
+            "type": "string",
+            "presenceRate": 0.5,
+            "nullRate": 0
+          },
+          "$.request.messages": {
+            "type": "array",
+            "presenceRate": 0.5,
+            "nullRate": 0
+          },
+          "$.request.messages[*]": {
+            "type": "object",
+            "presenceRate": 0.5,
+            "nullRate": 0
+          },
+          "$.request.messages[*].author": {
+            "type": "object",
+            "presenceRate": 0.5,
+            "nullRate": 0
+          },
+          "$.request.messages[*].author.role": {
+            "type": "string",
+            "presenceRate": 0.5,
+            "nullRate": 0
+          },
+          "$.request.messages[*].content": {
+            "type": "object",
+            "presenceRate": 0.5,
+            "nullRate": 0
+          },
+          "$.request.messages[*].content.content_type": {
+            "type": "string",
+            "presenceRate": 0.5,
+            "nullRate": 0
+          },
+          "$.request.messages[*].content.parts": {
+            "type": "array",
+            "presenceRate": 0.5,
+            "nullRate": 0
+          },
+          "$.request.messages[*].content.parts[*]": {
+            "type": "string",
+            "presenceRate": 0.5,
+            "nullRate": 0
+          },
+          "$.request.messages[*].id": {
+            "type": "string",
+            "presenceRate": 0.5,
+            "nullRate": 0
+          },
+          "$.request.model": {
+            "type": "string",
+            "presenceRate": 0.5,
+            "nullRate": 0
+          },
+          "$.response": {
+            "type": "object",
+            "presenceRate": 1,
+            "nullRate": 0
+          },
+          "$.response.conversation_id": {
+            "type": "string",
+            "presenceRate": 1,
+            "nullRate": 0
+          },
+          "$.response.message": {
+            "type": "object",
+            "presenceRate": 1,
+            "nullRate": 0
+          },
+          "$.response.message.author": {
+            "type": "object",
+            "presenceRate": 1,
+            "nullRate": 0
+          },
+          "$.response.message.author.role": {
+            "type": "string",
+            "presenceRate": 1,
+            "nullRate": 0
+          },
+          "$.response.message.content": {
+            "type": "object",
+            "presenceRate": 1,
+            "nullRate": 0
+          },
+          "$.response.message.content.content_type": {
+            "type": "string",
+            "presenceRate": 1,
+            "nullRate": 0
+          },
+          "$.response.message.content.parts": {
+            "type": "array",
+            "presenceRate": 1,
+            "nullRate": 0
+          },
+          "$.response.message.content.parts[*]": {
+            "type": "string",
+            "presenceRate": 1,
+            "nullRate": 0
+          },
+          "$.response.message.create_time": {
+            "type": "number",
+            "presenceRate": 1,
+            "nullRate": 0
+          },
+          "$.response.message.id": {
+            "type": "string",
+            "presenceRate": 1,
+            "nullRate": 0
+          },
+          "$.response.message.metadata": {
+            "type": "object",
+            "presenceRate": 1,
+            "nullRate": 0
+          },
+          "$.response.message.metadata.model_slug": {
+            "type": "string",
+            "presenceRate": 1,
+            "nullRate": 0
+          },
+          "$.response.message.metadata.usage": {
+            "type": "object",
+            "presenceRate": 1,
+            "nullRate": 0
+          },
+          "$.response.message.metadata.usage.input_tokens": {
+            "type": "number",
+            "presenceRate": 1,
+            "nullRate": 0
+          },
+          "$.response.message.metadata.usage.output_tokens": {
+            "type": "number",
+            "presenceRate": 1,
+            "nullRate": 0
+          },
+          "$.response.message.status": {
+            "type": "string",
+            "presenceRate": 1,
+            "nullRate": 0
+          },
+          "$.url": {
+            "type": "string",
+            "presenceRate": 0.5,
+            "nullRate": 0
+          }
+        }
+      },
+      "paths": {
+        "dedupKey.conversationId": "$.response.conversation_id",
+        "dedupKey.messageId": "$.response.message.id",
+        "ts": "$.response.message.create_time",
+        "model": "$.response.message.metadata.model_slug",
+        "promptChars": "$.request.messages[*].content.parts[*]",
+        "responseChars": "$.response.message.content.parts[*]",
+        "usage.inputTokens": "$.response.message.metadata.usage.input_tokens",
+        "usage.outputTokens": "$.response.message.metadata.usage.output_tokens"
+      }
+    },
+    "v2": {
+      "fixtureCount": 0,
+      "fingerprint": {
+        "sampleCount": 0,
+        "paths": {}
+      },
+      "paths": {
+        "dedupKey.conversationId": "$.response.conversation_id",
+        "dedupKey.messageId": "$.response.message.id",
+        "ts": "$.response.message.create_time",
+        "model": "$.response.message.metadata.model_slug",
+        "promptChars": "$.request.messages[*].content.parts[*]",
+        "responseChars": "$.response.message.content.parts[*]",
+        "usage.inputTokens": "$.response.message.metadata.client_telemetry.aggregate.tokens.usage.prompt_tokens",
+        "usage.outputTokens": "$.response.message.metadata.client_telemetry.aggregate.tokens.usage.completion_tokens"
+      }
     }
   }
 }

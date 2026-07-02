@@ -2,6 +2,7 @@ import type { FieldPaths, Provider } from './schema'
 import { fingerprintRecords, type Fingerprint } from './fingerprint'
 import type { ProviderParser } from './schema'
 import { getAtPath, isMissing } from './jsonpath'
+import { classify } from './dispatch'
 
 // The drift detector. `baseline` persists a provider's shape memory +
 // provenance contract; `check` diffs one payload against it and ranks
@@ -24,6 +25,17 @@ import { getAtPath, isMissing } from './jsonpath'
 
 export const PRESENCE_THRESHOLD = 0.9
 
+/** One generation's isolated shape memory + provenance contract. Isolating by
+ *  generation is what lets `check` catch drift in a provider that emits several
+ *  formats at once (e.g. claude conversation vs stream): a path load-bearing in
+ *  one format isn't diluted to below-threshold by the others that never carry
+ *  it. */
+export type GenerationBaseline = {
+  fixtureCount: number
+  fingerprint: Fingerprint
+  paths: FieldPaths
+}
+
 export type Baseline = {
   provider: Provider
   createdAt: string
@@ -31,6 +43,8 @@ export type Baseline = {
   fingerprint: Fingerprint
   /** generation -> (canonical field -> JSON path), from each parser's `paths`. */
   provenance: Record<string, FieldPaths>
+  /** generation -> that generation's own baseline, for targeted `check`. */
+  byGeneration: Record<string, GenerationBaseline>
 }
 
 export type Severity = 'high' | 'medium' | 'low'
@@ -58,12 +72,32 @@ export function buildBaseline(
   for (const parser of parsers) {
     provenance[parser.generation] = parser.paths
   }
+
+  // Group records by the generation they classify as, so each generation gets
+  // its own undiluted fingerprint.
+  const recordsByGen: Record<string, unknown[]> = {}
+  for (const record of records) {
+    const c = classify(record, parsers)
+    if (!c.parser) continue // unclassifiable: still counts in the provider fingerprint
+    ;(recordsByGen[c.parser.generation] ??= []).push(record)
+  }
+  const byGeneration: Record<string, GenerationBaseline> = {}
+  for (const parser of parsers) {
+    const genRecords = recordsByGen[parser.generation] ?? []
+    byGeneration[parser.generation] = {
+      fixtureCount: genRecords.length,
+      fingerprint: fingerprintRecords(genRecords),
+      paths: parser.paths,
+    }
+  }
+
   return {
     provider,
     createdAt,
     fixtureCount: records.length,
     fingerprint: fingerprintRecords(records),
     provenance,
+    byGeneration,
   }
 }
 
@@ -86,21 +120,62 @@ function nonNullTypes(type: string): Set<string> {
   return new Set(type.split('|').filter((t) => t.length > 0 && t !== 'null'))
 }
 
-/** Diff one payload against a baseline. Sorted high -> low, then by path. */
+/** Concrete array indices -> "[*]", matching how fingerprints normalize paths.
+ *  Provenance paths may pin an index ($.response[4][0][1][0]); the fingerprint
+ *  keys everything positionally-agnostic, so the presence-rate lookup must
+ *  normalize before matching or every indexed path reads as rate 0. */
+function normalizeIndices(path: string): string {
+  return path.replace(/\[\d+\]/g, '[*]')
+}
+
+/** Diff one payload against a baseline's whole-provider shape memory. Sorted
+ *  high -> low, then by path. Use this when the expected generation is unknown;
+ *  use diffAgainstGeneration when the caller can declare it (sharper on
+ *  multi-format providers). */
 export function diffAgainstBaseline(baseline: Baseline, payload: unknown): Finding[] {
+  return diffCore(baseline.fingerprint, baseline.provenance, payload)
+}
+
+/**
+ * Diff a payload against ONE declared generation's baseline. This is the
+ * correct call for drift detection: a drifted payload often no longer
+ * classifies as its own generation, so you assert the expected generation
+ * rather than letting classification pick a moved target. On multi-format
+ * providers it also avoids cross-format dilution of presence rates.
+ */
+export function diffAgainstGeneration(
+  baseline: Baseline,
+  generation: string,
+  payload: unknown,
+): Finding[] {
+  const gen = baseline.byGeneration[generation]
+  if (!gen) {
+    throw new Error(
+      `baseline for ${baseline.provider} has no generation "${generation}" ` +
+        `(have: ${Object.keys(baseline.byGeneration).join(', ') || 'none'})`,
+    )
+  }
+  return diffCore(gen.fingerprint, { [generation]: gen.paths }, payload)
+}
+
+function diffCore(
+  fingerprint: Fingerprint,
+  provenance: Record<string, FieldPaths>,
+  payload: unknown,
+): Finding[] {
   const payloadFingerprint = fingerprintRecords([payload])
   const findings: Finding[] = []
   const highPaths = new Set<string>()
 
   // HIGH: provenance-missing / provenance-null.
-  const generations = Object.keys(baseline.provenance).sort()
+  const generations = Object.keys(provenance).sort()
   for (const generation of generations) {
-    const fieldPaths = baseline.provenance[generation] ?? {}
+    const fieldPaths = provenance[generation] ?? {}
     const fields = Object.keys(fieldPaths).sort()
     for (const field of fields) {
       const path = fieldPaths[field]
       if (path === undefined) continue
-      const baselineProfile = baseline.fingerprint.paths[path]
+      const baselineProfile = fingerprint.paths[normalizeIndices(path)]
       const presenceRate = baselineProfile?.presenceRate ?? 0
       if (presenceRate < PRESENCE_THRESHOLD) continue
 
@@ -134,10 +209,10 @@ export function diffAgainstBaseline(baseline: Baseline, payload: unknown): Findi
   }
 
   // MEDIUM: path-vanished.
-  const baselinePaths = Object.keys(baseline.fingerprint.paths).sort()
+  const baselinePaths = Object.keys(fingerprint.paths).sort()
   for (const path of baselinePaths) {
     if (highPaths.has(path)) continue
-    const baselineProfile = baseline.fingerprint.paths[path]
+    const baselineProfile = fingerprint.paths[path]
     if (baselineProfile === undefined) continue
     if (baselineProfile.presenceRate < PRESENCE_THRESHOLD) continue
     if (payloadFingerprint.paths[path] !== undefined) continue
@@ -151,7 +226,7 @@ export function diffAgainstBaseline(baseline: Baseline, payload: unknown): Findi
 
   // MEDIUM: type-changed.
   for (const path of baselinePaths) {
-    const baselineProfile = baseline.fingerprint.paths[path]
+    const baselineProfile = fingerprint.paths[path]
     const payloadProfile = payloadFingerprint.paths[path]
     if (baselineProfile === undefined || payloadProfile === undefined) continue
 
@@ -172,7 +247,7 @@ export function diffAgainstBaseline(baseline: Baseline, payload: unknown): Findi
   // LOW: path-new.
   const payloadPaths = Object.keys(payloadFingerprint.paths).sort()
   for (const path of payloadPaths) {
-    if (baseline.fingerprint.paths[path] !== undefined) continue
+    if (fingerprint.paths[path] !== undefined) continue
     findings.push({
       severity: 'low',
       kind: 'path-new',
