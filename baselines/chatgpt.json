@@ -1,73 +1,73 @@
 {
   "provider": "chatgpt",
-  "createdAt": "2026-07-02T08:54:46.119Z",
-  "fixtureCount": 3,
+  "createdAt": "2026-07-02T09:55:03.082Z",
+  "fixtureCount": 4,
   "fingerprint": {
-    "sampleCount": 3,
+    "sampleCount": 4,
     "paths": {
       "$.captured_at": {
         "type": "string",
-        "presenceRate": 0.6666666666666666,
+        "presenceRate": 0.5,
         "nullRate": 0
       },
       "$.request": {
         "type": "object",
-        "presenceRate": 0.6666666666666666,
+        "presenceRate": 0.5,
         "nullRate": 0
       },
       "$.request.action": {
         "type": "string",
-        "presenceRate": 0.6666666666666666,
+        "presenceRate": 0.5,
         "nullRate": 0
       },
       "$.request.messages": {
         "type": "array",
-        "presenceRate": 0.6666666666666666,
+        "presenceRate": 0.5,
         "nullRate": 0
       },
       "$.request.messages[*]": {
         "type": "object",
-        "presenceRate": 0.6666666666666666,
+        "presenceRate": 0.5,
         "nullRate": 0
       },
       "$.request.messages[*].author": {
         "type": "object",
-        "presenceRate": 0.6666666666666666,
+        "presenceRate": 0.5,
         "nullRate": 0
       },
       "$.request.messages[*].author.role": {
         "type": "string",
-        "presenceRate": 0.6666666666666666,
+        "presenceRate": 0.5,
         "nullRate": 0
       },
       "$.request.messages[*].content": {
         "type": "object",
-        "presenceRate": 0.6666666666666666,
+        "presenceRate": 0.5,
         "nullRate": 0
       },
       "$.request.messages[*].content.content_type": {
         "type": "string",
-        "presenceRate": 0.6666666666666666,
+        "presenceRate": 0.5,
         "nullRate": 0
       },
       "$.request.messages[*].content.parts": {
         "type": "array",
-        "presenceRate": 0.6666666666666666,
+        "presenceRate": 0.5,
         "nullRate": 0
       },
       "$.request.messages[*].content.parts[*]": {
         "type": "string",
-        "presenceRate": 0.6666666666666666,
+        "presenceRate": 0.5,
         "nullRate": 0
       },
       "$.request.messages[*].id": {
         "type": "string",
-        "presenceRate": 0.6666666666666666,
+        "presenceRate": 0.5,
         "nullRate": 0
       },
       "$.request.model": {
         "type": "string",
-        "presenceRate": 0.6666666666666666,
+        "presenceRate": 0.5,
         "nullRate": 0
       },
       "$.response": {
@@ -80,6 +80,16 @@
         "presenceRate": 1,
         "nullRate": 0
       },
+      "$.response.error": {
+        "type": "null",
+        "presenceRate": 0.25,
+        "nullRate": 0.25
+      },
+      "$.response.error_code": {
+        "type": "null",
+        "presenceRate": 0.25,
+        "nullRate": 0.25
+      },
       "$.response.message": {
         "type": "object",
         "presenceRate": 1,
@@ -90,9 +100,24 @@
         "presenceRate": 1,
         "nullRate": 0
       },
+      "$.response.message.author.metadata": {
+        "type": "object",
+        "presenceRate": 0.25,
+        "nullRate": 0
+      },
+      "$.response.message.author.name": {
+        "type": "null",
+        "presenceRate": 0.25,
+        "nullRate": 0.25
+      },
       "$.response.message.author.role": {
         "type": "string",
         "presenceRate": 1,
+        "nullRate": 0
+      },
+      "$.response.message.channel": {
+        "type": "string",
+        "presenceRate": 0.25,
         "nullRate": 0
       },
       "$.response.message.content": {
@@ -120,6 +145,11 @@
         "presenceRate": 1,
         "nullRate": 0
       },
+      "$.response.message.end_turn": {
+        "type": "boolean",
+        "presenceRate": 0.25,
+        "nullRate": 0
+      },
       "$.response.message.id": {
         "type": "string",
         "presenceRate": 1,
@@ -130,24 +160,64 @@
         "presenceRate": 1,
         "nullRate": 0
       },
+      "$.response.message.metadata.can_save": {
+        "type": "boolean",
+        "presenceRate": 0.25,
+        "nullRate": 0
+      },
+      "$.response.message.metadata.finish_details": {
+        "type": "object",
+        "presenceRate": 0.25,
+        "nullRate": 0
+      },
+      "$.response.message.metadata.finish_details.stop_tokens": {
+        "type": "array",
+        "presenceRate": 0.25,
+        "nullRate": 0
+      },
+      "$.response.message.metadata.finish_details.stop_tokens[*]": {
+        "type": "number",
+        "presenceRate": 0.25,
+        "nullRate": 0
+      },
+      "$.response.message.metadata.finish_details.type": {
+        "type": "string",
+        "presenceRate": 0.25,
+        "nullRate": 0
+      },
+      "$.response.message.metadata.is_complete": {
+        "type": "boolean",
+        "presenceRate": 0.25,
+        "nullRate": 0
+      },
       "$.response.message.metadata.model_slug": {
         "type": "string",
-        "presenceRate": 1,
+        "presenceRate": 0.75,
+        "nullRate": 0
+      },
+      "$.response.message.metadata.search_result_groups": {
+        "type": "array",
+        "presenceRate": 0.25,
         "nullRate": 0
       },
       "$.response.message.metadata.usage": {
         "type": "object",
-        "presenceRate": 0.6666666666666666,
+        "presenceRate": 0.5,
         "nullRate": 0
       },
       "$.response.message.metadata.usage.input_tokens": {
         "type": "number",
-        "presenceRate": 0.6666666666666666,
+        "presenceRate": 0.5,
         "nullRate": 0
       },
       "$.response.message.metadata.usage.output_tokens": {
         "type": "number",
-        "presenceRate": 0.6666666666666666,
+        "presenceRate": 0.5,
+        "nullRate": 0
+      },
+      "$.response.message.recipient": {
+        "type": "string",
+        "presenceRate": 0.25,
         "nullRate": 0
       },
       "$.response.message.status": {
@@ -155,9 +225,19 @@
         "presenceRate": 1,
         "nullRate": 0
       },
+      "$.response.message.update_time": {
+        "type": "null",
+        "presenceRate": 0.25,
+        "nullRate": 0.25
+      },
+      "$.response.message.weight": {
+        "type": "number",
+        "presenceRate": 0.25,
+        "nullRate": 0
+      },
       "$.url": {
         "type": "string",
-        "presenceRate": 0.6666666666666666,
+        "presenceRate": 0.5,
         "nullRate": 0
       }
     }
@@ -384,73 +464,73 @@
       }
     },
     "web-v1": {
-      "fixtureCount": 1,
+      "fixtureCount": 2,
       "fingerprint": {
-        "sampleCount": 1,
+        "sampleCount": 2,
         "paths": {
           "$.captured_at": {
             "type": "string",
-            "presenceRate": 1,
+            "presenceRate": 0.5,
             "nullRate": 0
           },
           "$.request": {
             "type": "object",
-            "presenceRate": 1,
+            "presenceRate": 0.5,
             "nullRate": 0
           },
           "$.request.action": {
             "type": "string",
-            "presenceRate": 1,
+            "presenceRate": 0.5,
             "nullRate": 0
           },
           "$.request.messages": {
             "type": "array",
-            "presenceRate": 1,
+            "presenceRate": 0.5,
             "nullRate": 0
           },
           "$.request.messages[*]": {
             "type": "object",
-            "presenceRate": 1,
+            "presenceRate": 0.5,
             "nullRate": 0
           },
           "$.request.messages[*].author": {
             "type": "object",
-            "presenceRate": 1,
+            "presenceRate": 0.5,
             "nullRate": 0
           },
           "$.request.messages[*].author.role": {
             "type": "string",
-            "presenceRate": 1,
+            "presenceRate": 0.5,
             "nullRate": 0
           },
           "$.request.messages[*].content": {
             "type": "object",
-            "presenceRate": 1,
+            "presenceRate": 0.5,
             "nullRate": 0
           },
           "$.request.messages[*].content.content_type": {
             "type": "string",
-            "presenceRate": 1,
+            "presenceRate": 0.5,
             "nullRate": 0
           },
           "$.request.messages[*].content.parts": {
             "type": "array",
-            "presenceRate": 1,
+            "presenceRate": 0.5,
             "nullRate": 0
           },
           "$.request.messages[*].content.parts[*]": {
             "type": "string",
-            "presenceRate": 1,
+            "presenceRate": 0.5,
             "nullRate": 0
           },
           "$.request.messages[*].id": {
             "type": "string",
-            "presenceRate": 1,
+            "presenceRate": 0.5,
             "nullRate": 0
           },
           "$.request.model": {
             "type": "string",
-            "presenceRate": 1,
+            "presenceRate": 0.5,
             "nullRate": 0
           },
           "$.response": {
@@ -463,6 +543,16 @@
             "presenceRate": 1,
             "nullRate": 0
           },
+          "$.response.error": {
+            "type": "null",
+            "presenceRate": 0.5,
+            "nullRate": 0.5
+          },
+          "$.response.error_code": {
+            "type": "null",
+            "presenceRate": 0.5,
+            "nullRate": 0.5
+          },
           "$.response.message": {
             "type": "object",
             "presenceRate": 1,
@@ -473,9 +563,24 @@
             "presenceRate": 1,
             "nullRate": 0
           },
+          "$.response.message.author.metadata": {
+            "type": "object",
+            "presenceRate": 0.5,
+            "nullRate": 0
+          },
+          "$.response.message.author.name": {
+            "type": "null",
+            "presenceRate": 0.5,
+            "nullRate": 0.5
+          },
           "$.response.message.author.role": {
             "type": "string",
             "presenceRate": 1,
+            "nullRate": 0
+          },
+          "$.response.message.channel": {
+            "type": "string",
+            "presenceRate": 0.5,
             "nullRate": 0
           },
           "$.response.message.content": {
@@ -503,6 +608,11 @@
             "presenceRate": 1,
             "nullRate": 0
           },
+          "$.response.message.end_turn": {
+            "type": "boolean",
+            "presenceRate": 0.5,
+            "nullRate": 0
+          },
           "$.response.message.id": {
             "type": "string",
             "presenceRate": 1,
@@ -513,9 +623,49 @@
             "presenceRate": 1,
             "nullRate": 0
           },
+          "$.response.message.metadata.can_save": {
+            "type": "boolean",
+            "presenceRate": 0.5,
+            "nullRate": 0
+          },
+          "$.response.message.metadata.finish_details": {
+            "type": "object",
+            "presenceRate": 0.5,
+            "nullRate": 0
+          },
+          "$.response.message.metadata.finish_details.stop_tokens": {
+            "type": "array",
+            "presenceRate": 0.5,
+            "nullRate": 0
+          },
+          "$.response.message.metadata.finish_details.stop_tokens[*]": {
+            "type": "number",
+            "presenceRate": 0.5,
+            "nullRate": 0
+          },
+          "$.response.message.metadata.finish_details.type": {
+            "type": "string",
+            "presenceRate": 0.5,
+            "nullRate": 0
+          },
+          "$.response.message.metadata.is_complete": {
+            "type": "boolean",
+            "presenceRate": 0.5,
+            "nullRate": 0
+          },
           "$.response.message.metadata.model_slug": {
             "type": "string",
-            "presenceRate": 1,
+            "presenceRate": 0.5,
+            "nullRate": 0
+          },
+          "$.response.message.metadata.search_result_groups": {
+            "type": "array",
+            "presenceRate": 0.5,
+            "nullRate": 0
+          },
+          "$.response.message.recipient": {
+            "type": "string",
+            "presenceRate": 0.5,
             "nullRate": 0
           },
           "$.response.message.status": {
@@ -523,9 +673,19 @@
             "presenceRate": 1,
             "nullRate": 0
           },
+          "$.response.message.update_time": {
+            "type": "null",
+            "presenceRate": 0.5,
+            "nullRate": 0.5
+          },
+          "$.response.message.weight": {
+            "type": "number",
+            "presenceRate": 0.5,
+            "nullRate": 0
+          },
           "$.url": {
             "type": "string",
-            "presenceRate": 1,
+            "presenceRate": 0.5,
             "nullRate": 0
           }
         }

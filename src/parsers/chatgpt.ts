@@ -185,7 +185,11 @@ export const chatgptWebV1: ProviderParser = {
   surface: 'web',
   generation: 'web-v1',
   paths: CHATGPT_WEB_PATHS,
-  fingerprintPaths: [...SHARED_FINGERPRINT],
+  // The web SSE stream doesn't carry model_slug (only the conversation endpoint
+  // does), so web/v1 keys off content.parts + conversation_id — present in both
+  // the web JSON and the reassembled stream. api/v1/v2 still out-rank it (they
+  // add the usage / client_telemetry marker) on a usage-bearing payload.
+  fingerprintPaths: ['$.response.message.content.parts', '$.response.conversation_id'],
   parse: (payload) => parseChatgpt(CHATGPT_WEB_PATHS, 'web-v1', 'web', payload),
 }
 

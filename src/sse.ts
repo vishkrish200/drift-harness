@@ -1,6 +1,8 @@
 // Some fixtures are captured as token-by-token SSE streams (.sse.txt).
 // Reassemble them into ONE record before parsing — parsers never see deltas.
 
+import { isDeltaV1Stream, reassembleDeltaV1 } from './delta-sse'
+
 /**
  * Split an SSE stream into JSON frames:
  * - Only `data: ` lines matter; ignore `event:`, `id:`, comments (`:`), blanks.
@@ -117,12 +119,16 @@ export function assembleClaudeStream(frames: unknown[]): unknown {
 /**
  * Capture-envelope convention: an SSE capture carries only the response
  * stream, so the loadable record is `{ response: <reconstructed message> }`.
- * Structural sniffing decides how to reconstruct: Claude's frames are
- * delta-based (message_start present), ChatGPT's are growing snapshots
- * (generic deep-merge suffices).
+ * Structural sniffing decides how to reconstruct: ChatGPT's modern web stream
+ * is an op log (delta_encoding v1, leads with "v1"); Claude's frames are
+ * delta-based (message_start present); the older ChatGPT/API streams are
+ * growing snapshots (generic deep-merge suffices).
  */
 export function loadSseFixture(text: string): unknown {
   const frames = parseSseStream(text)
+  if (isDeltaV1Stream(frames)) {
+    return { response: reassembleDeltaV1(frames) }
+  }
   const isClaudeStream = frames.some((f) => isPlainObjectFrame(f) && f.type === 'message_start')
   if (isClaudeStream) {
     return { response: assembleClaudeStream(frames) }

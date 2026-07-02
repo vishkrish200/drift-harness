@@ -118,11 +118,17 @@ request half, so promptChars is reported missing, not papered over:
 
 ```console
 $ npx tsx src/cli.ts replay
-chatgpt  3 fixtures: 2 complete, 1 partial
+chatgpt  4 fixtures: 2 complete, 2 partial
   chatgpt/api-chat-v1.sse.txt [v1] partial — missing: promptChars
+  chatgpt/web-chat-v1.sse.txt [web-v1] partial — missing: model, promptChars
 claude  2 fixtures: 2 complete
 gemini  1 fixture: 1 complete
 ```
+
+The real ChatGPT web stream (`web-chat-v1.sse.txt`) is honestly partial: its
+`delta_encoding: v1` frames carry neither the prompt nor `model_slug` (that
+lives on the conversation endpoint), so both degrade to defaults with no
+provenance rather than being invented.
 
 ## The claude parsers: real captures, and two truths the schema has to carry
 
@@ -204,21 +210,28 @@ src/jsonpath.ts      the one shared primitive: $.a.b[*].c reads/walks
 src/sse.ts           token-by-token SSE deltas -> one record before parsing
 src/parsers/         chatgpt api v1+v2 & real web, claude conv+stream, gemini batchexecute
 src/batchexecute.ts  gemini's )]}'-prefixed chunk stream -> one record
+src/delta-sse.ts     chatgpt's delta_encoding v1 op-log stream -> one record
 src/fingerprint.ts   corpus -> path -> {type, presenceRate, nullRate}
 src/drift.ts         baseline build + severity-ranked diff
 src/dispatch.ts      structural fingerprint match -> parser generation routing
 src/mutate.ts        deterministic drift fabrication, per provider
 src/replay.ts        every parser x every fixture + coverage report
 .github/workflows/   CI: typecheck + tests + replay on every push
-test/                66 tests; one snapshot FILE per fixture, so a change to
+test/                74 tests; one snapshot FILE per fixture, so a change to
                      parser A physically cannot alter parser B's snapshots
 ```
+
+Four wire formats reassemble to one record before any parser runs: growing
+JSON snapshots (`sse.ts`), Claude's `content_block_delta` stream (`sse.ts`),
+Gemini's `batchexecute` chunk stream (`batchexecute.ts`), and ChatGPT's
+`delta_encoding: v1` op log (`delta-sse.ts`). `loadSseFixture` sniffs the frame
+shape and routes; parsers never see a delta.
 
 ## Run it
 
 ```console
 npm install
-npm test          # 66 tests
+npm test          # 74 tests
 npm run typecheck
 npm run drift -- baseline   # (re)build baselines from the fixture corpus
 ```
@@ -244,11 +257,7 @@ chatgpt `api-chat-v1.*` fixtures are hand-written in the real envelope shape to
 stand in for the usage-bearing server API (which the web surface no longer
 exposes — see the opener).
 
-Known ceilings, on purpose:
-- The real chatgpt web stream uses a JSON-patch SSE format the current
-  reassembler doesn't reconstruct, so only the web `.json` (not a `.sse.txt`)
-  is committed. Adding a patch-format reassembler is a drop-in next to
-  `sse.ts`/`batchexecute.ts` when a streamed cost path needs it.
-- `check` without a generation diffs against the whole-provider fingerprint,
-  which dilutes per-path rates on multi-format providers; name the generation
-  (`check <file> <provider>/<generation>`) for the undiluted, correct check.
+Known ceiling, on purpose: `check` without a generation diffs against the
+whole-provider fingerprint, which dilutes per-path rates on multi-format
+providers; name the generation (`check <file> <provider>/<generation>`) for the
+undiluted, correct check.

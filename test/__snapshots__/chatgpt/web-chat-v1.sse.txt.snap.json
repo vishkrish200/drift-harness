@@ -1,0 +1,17 @@
+{
+  "dedupKey": "ca3336c28a6a73f50047418f9d7a22359cc6dd119bb3a120bc3a85dc43c85249",
+  "provider": "chatgpt",
+  "surface": "web",
+  "formatGeneration": "web-v1",
+  "ts": "2026-07-02T07:52:12.251Z",
+  "model": "unknown",
+  "promptChars": 0,
+  "responseChars": 3,
+  "usage": null,
+  "provenance": {
+    "dedupKey.conversationId": "$.response.conversation_id",
+    "dedupKey.messageId": "$.response.message.id",
+    "ts": "$.response.message.create_time",
+    "responseChars": "$.response.message.content.parts[*]"
+  }
+}
